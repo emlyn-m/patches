@@ -1,3 +1,9 @@
+## [1.0.0-dev.4](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-07)
+
+### New Features
+
+* disable additional grok triggers ([6e812a3](https://github.com/emlyn-m/patches/commit/6e812a35b5772d96eca912b627c2b4ce9dba554c))
+
 ## [1.0.0-dev.3](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-11-26)
 
 ### New Features
