@@ -24,6 +24,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import xyz.emlyn.patch.instagram.IgPresence
 
 private const val SETTINGS_ACTIVITY = "xyz.emlyn.patchextension.settings.SettingsActivity"
 private const val SETTINGS_TITLE = "Patch settings"
@@ -50,6 +51,7 @@ val igSettingsPatch = bytecodePatch {
     extendWith("extensions/extension.mpe")
 
     execute {
+        IgPresence.settings = true
         val sentinel = StringLookupFingerprint.method.let { m ->
             m.findInstructionIndicesReversedOrThrow(Opcode.CONST_HIGH16)
                 .map { m.getInstruction<NarrowLiteralInstruction>(it).narrowLiteral }

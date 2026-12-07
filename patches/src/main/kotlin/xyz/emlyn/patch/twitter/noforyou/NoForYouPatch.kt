@@ -10,6 +10,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import com.android.tools.smali.dexlib2.Opcode
 import app.morphe.patcher.opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction35c
+import xyz.emlyn.patch.twitter.TwtEnabled
 
 @Suppress("unused")
 val noForYouPatch = bytecodePatch(
@@ -21,6 +22,7 @@ val noForYouPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
+        TwtEnabled.noFYP = true
         val forYouClass = ForYouTabFingerprint.classDef
         PreferredTabFingerprint.method.addInstructions(
             0,

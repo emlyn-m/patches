@@ -15,6 +15,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import xyz.emlyn.patch.twitter.TwtEnabled
 
 private const val SETTINGS_CLASS = "Lxyz/emlyn/patchextension/settings/Settings;"
 private const val SETTINGS_STUBS_CLASS = "Lxyz/emlyn/patchextension/settings/SettingsStubs;"
@@ -44,6 +45,7 @@ val settingsPatch = bytecodePatch {
     dependsOn(settingsResourcePatch)
 
     execute {
+        TwtEnabled.settings = true
         fun stub(definingClass: String, name: String, additionalRegisters: Int) =
             mutableClassDefBy(definingClass).let { classDef ->
                 val original = classDef.methods.first { it.name == name }.getMutableMethod()

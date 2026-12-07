@@ -6,6 +6,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.string
+import xyz.emlyn.patch.twitter.TwtEnabled
 
 
 @Suppress("unused")
@@ -17,6 +18,7 @@ val noAgeVerifPatch = bytecodePatch(
     compatibleWith(TWITTER_COMPAT)
 
     execute {
+        TwtEnabled.noAgeVerif = true
         val blurImageInterstitialFingerprint = Fingerprint(
             name = "toString",
             filters = listOf(string("BlurImageInterstitial(opacity=")),

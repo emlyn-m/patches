@@ -19,6 +19,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.option
 import app.morphe.patcher.patch.stringOption
 import app.morphe.util.getFreeRegisterProvider
+import xyz.emlyn.patch.twitter.TwtEnabled
 
 private const val EXTENSION_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/QbfTriggerButton;"
 private const val TEXT_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/text/QbfText;"
@@ -45,6 +46,7 @@ val qbfPatch = bytecodePatch(
     dependsOn(qbfResourcesPatch)
 
     execute {
+        TwtEnabled.qbf = true
         val render = "$EXTENSION_CLASS->render(Ljava/lang/Object;Ljava/lang/Object;)V"
         val renderFocal = "$EXTENSION_CLASS->renderFocal(Ljava/lang/Object;Ljava/lang/Object;)V"
 

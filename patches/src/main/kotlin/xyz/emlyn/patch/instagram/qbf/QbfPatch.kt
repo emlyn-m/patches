@@ -6,6 +6,7 @@ import xyz.emlyn.patch.instagram.settings.igSettingsPatch
 
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import xyz.emlyn.patch.instagram.IgPresence
 
 @Suppress("unused")
 val igQbfPatch = bytecodePatch(
@@ -26,6 +27,7 @@ val igQbfPatch = bytecodePatch(
     dependsOn(igSettingsPatch)
 
     execute {
+        IgPresence.qbf = true
         // force null - all impls draw inside the litho footer (for now)
         UfiRendererSelectorFingerprint.method.addInstructions(
             0,
