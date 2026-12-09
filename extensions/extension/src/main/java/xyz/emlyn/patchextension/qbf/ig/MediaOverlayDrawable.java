@@ -72,8 +72,7 @@ public final class MediaOverlayDrawable extends Drawable {
             float bottom = b.top + b.height() * (y + 1) / (float) rows;
             for (int x = 0; x < cols; x++) {
                 float v = Math.max(0f, Math.min(1f, row.get(x)));
-                int color = Color.hueInterpolate(Color.OVERLAY_HUMAN, Color.OVERLAY_AI, v);
-                cellPaint.setColor(color);
+                cellPaint.setColor(Color.verdict_color(v));
                 cellPaint.setAlpha((int) Math.round(HEATMAP_MAX_ALPHA * alpha / 0xff));
                 canvas.drawRect(b.left + b.width() * x / (float) cols, top,
                         b.left + b.width() * (x + 1) / (float) cols, bottom, cellPaint);

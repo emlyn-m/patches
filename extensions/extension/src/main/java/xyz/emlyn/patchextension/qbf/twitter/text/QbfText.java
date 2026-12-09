@@ -149,15 +149,13 @@ public class QbfText {
     }
 
     private static int colorFor(String label) {
-        int base;
-        if (label == null || label.equals("Human Written"))
-            return TwtColor.NONE;
-        else if (label.equals("AI-Assisted"))
-            base = TwtColor.AI_ASSISTED;
-        else if (label.equals("AI-Generated"))
-            base = TwtColor.AI_AI;
+        double p;
+        if ("AI-Generated".equals(label))
+            p = 1;
+        else if ("AI-Assisted".equals(label))
+            p = TwtColor.ASSISTED_WEIGHT;
         else
             return TwtColor.NONE;
-        return (base & 0x00ffffff) | TwtColor.OVERLAY_ALPHA;
+        return (TwtColor.verdict_color(p) & 0x00ffffff) | TwtColor.OVERLAY_ALPHA;
     }
 }

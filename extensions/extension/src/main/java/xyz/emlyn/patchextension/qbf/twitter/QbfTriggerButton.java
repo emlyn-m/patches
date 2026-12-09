@@ -322,8 +322,7 @@ public class QbfTriggerButton {
         } else {
             QbfJson.TextScan res = entry.result;
 
-            int color = res.prediction_short.equals("AI") ? TwtColor.AI_AI
-                    : res.prediction_short.equals("Mixed") ? TwtColor.AI_ASSISTED : TwtColor.AI_HUMAN;
+            int color = TwtColor.verdict_color(res.fraction_ai + TwtColor.ASSISTED_WEIGHT * res.fraction_ai_assisted);
             String prefix = res.prediction_short.equals("Human") ? "H " : "AI";
             float score = res.prediction_short.equals("AI") ? res.fraction_ai
                     : res.prediction_short.equals("Mixed") ? res.fraction_ai_assisted : res.fraction_human;
@@ -332,7 +331,8 @@ public class QbfTriggerButton {
             bg.setStroke(0, TwtColor.NONE);
             throbber.stop();
 
-            b.setTextColor(isNight ? TwtColor.TEXT : TwtColor.TEXT_NIGHT);
+            // night text is black by default, but the low end of the scale is too dark for it
+            b.setTextColor(isNight ? TwtColor.textOn(color) : TwtColor.TEXT_NIGHT);
             b.showText(prefix + " " + String.valueOf(Math.round(100 * score)) + "%");
 
             if (entry.overlayVisible) {

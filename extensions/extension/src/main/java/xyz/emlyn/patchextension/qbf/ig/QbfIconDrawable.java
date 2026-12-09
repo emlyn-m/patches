@@ -40,6 +40,7 @@ public final class QbfIconDrawable extends Drawable {
     private String scoreText;
 
     private int alpha = 0xff;
+    private boolean onDark;
     private volatile Set<Integer> videoPages = Collections.emptySet();
 
     // drawables nullable
@@ -64,24 +65,22 @@ public final class QbfIconDrawable extends Drawable {
         this.videoPages = videoPages;
     }
 
-    // theme UFI colour (dark mode)
+    // theme UFI colour (dark mode). light icons -> dark ui
     public void setColor(int color) {
         arcPaint.setColor(color);
+        boolean dark = Color.isLight(color);
+        if (dark != onDark) {
+            onDark = dark;
+            shownResult = null; // re-tint
+            invalidateSelf();
+        }
     }
 
-    static int verdictColor(String prediction) {
-        if (prediction == null)
-            return Color.AI_UNSCANNED;
-        switch (prediction) {
-            case "AI Detected":
-            case "Likely AI":
-                return Color.AI_AI;
-            case "Partially AI":
-            case "Unsure":
-                return Color.AI_ASSISTED;
-            default:
-                return Color.AI_HUMAN;
-        }
+    // follows the score rather than the label; low api confidence greys it out
+    static int verdictColor(QbfJson.ImageScan result, boolean onDark) {
+        if (isC2pa(result))
+            return Color.AI_AI;
+        return Color.verdict_color(result.ai_likelihood, Color.certainty(result.confidence), onDark);
     }
 
     static boolean isC2pa(QbfJson.ImageScan result) {
@@ -176,7 +175,7 @@ public final class QbfIconDrawable extends Drawable {
     }
 
     private void showResult(QbfJson.ImageScan result, Rect b, float size) {
-        int color = verdictColor(result.prediction);
+        int color = verdictColor(result, onDark);
         PorterDuffColorFilter tint = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
         if (ringTinted != null)
             ringTinted.setColorFilter(tint);
