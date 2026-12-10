@@ -1,3 +1,9 @@
+## [1.0.0-dev.7](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-10)
+
+### Bug Fixes
+
+* **qbf:** nicer error messages ([c3d660e](https://github.com/emlyn-m/patches/commit/c3d660e72f85b6c86e65812908e013626e759bce))
+
 ## [1.0.0-dev.6](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-10)
 
 ### Bug Fixes
