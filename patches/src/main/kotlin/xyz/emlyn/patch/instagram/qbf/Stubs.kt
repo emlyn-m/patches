@@ -17,11 +17,9 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import xyz.emlyn.patch.shared.smali
 
 private const val IG_MEDIA_CLASS = "Lxyz/emlyn/patchextension/qbf/ig/IgMedia;"
-
-internal fun MethodReference.smali() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
-private fun FieldReference.smali() = "$definingClass->$name:$type"
 
 private val Instruction.methodRef get() = (this as ReferenceInstruction).reference as MethodReference
 private val Instruction.fieldRef get() = (this as ReferenceInstruction).reference as FieldReference

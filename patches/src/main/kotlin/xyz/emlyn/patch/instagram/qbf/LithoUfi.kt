@@ -19,6 +19,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import xyz.emlyn.patch.shared.smali
 
 private const val EXTENSION_CLASS = "Lxyz/emlyn/patchextension/qbf/ig/IgQbfButton;"
 private const val QBF_BUTTON_METHOD = "qbfButton"

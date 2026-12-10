@@ -16,6 +16,7 @@ public class QbfText {
     private static String currentFullText;
     private static String currentRichText;
     private static Object scanVersion;
+    private static int rangeStart;
 
     public static void onBuildEntry(String fullText) {
         currentFullText = fullText;
@@ -30,14 +31,25 @@ public class QbfText {
             List<?> ents = (List<?>) entities;
             int[] starts = new int[ents.size()];
             int[] ends = new int[ents.size()];
+            String[] display = new String[ents.size()];
             for (int i = 0; i < ents.size(); i++) {
                 starts[i] = TextStubs.entityStart(ents.get(i));
                 ends[i] = TextStubs.entityEnd(ents.get(i));
+                display[i] = TextStubs.entityDisplayUrl(ents.get(i));
             }
 
-            DisplayMap map = DisplayMap.build(full, cutText, starts, ends, Compose.builderText(builder));
+            String built = Compose.builderText(builder);
+            int baseHint = rawRangeStart(full);
+            DisplayMap map = DisplayMap.build(full, cutText, baseHint, starts, ends, display, built);
             if (map == null) {
-                Logging.log(Lvl.Warning, "couldn't map text: " + cutText);
+                StringBuilder sb = new StringBuilder("couldn't map text:");
+                sb.append("\n  cut=").append(quote(cutText));
+                sb.append("\n  built=").append(quote(built));
+                sb.append("\n  baseHint=").append(baseHint).append(" indexOf=").append(full.indexOf(cutText));
+                for (int i = 0; i < ents.size(); i++)
+                    sb.append("\n  ent[").append(starts[i]).append(',').append(ends[i]).append(") disp=")
+                            .append(quote(display[i]));
+                Logging.log(Lvl.Warning, sb.toString());
                 return;
             }
             TwitterRepository.putMap(full, map);
@@ -76,6 +88,24 @@ public class QbfText {
         currentRichText = fullText;
     }
 
+    public static void onDisplayRange(Object range) {
+        try {
+            rangeStart = range == null ? 0 : Math.max(0, TextStubs.rangeStart(range));
+        } catch (Throwable t) {
+            rangeStart = 0;
+            Logging.log(Lvl.Error, "onDisplayRange threw: " + t);
+        }
+    }
+
+    private static int rawRangeStart(String full) {
+        if (full == null || !full.equals(currentRichText))
+            return -1;
+        if (rangeStart == 0)
+            return 0;
+        int cps = full.codePointCount(0, full.length());
+        return full.offsetByCodePoints(0, Math.min(rangeStart, cps));
+    }
+
     // entityless posts
     public static Object decoratePlain(Object annotated) {
         try {
@@ -96,7 +126,7 @@ public class QbfText {
 
             DisplayMap map = rec.map;
             if (map == null) {
-                map = DisplayMap.buildPlain(full, annotated.toString());
+                map = DisplayMap.buildPlain(full, rawRangeStart(full), annotated.toString());
                 if (map == null) {
                     Logging.log(Lvl.Warning, "couldn't map plain text: " + full);
                     return annotated;
@@ -123,8 +153,11 @@ public class QbfText {
             int s = Math.max(0, Math.min(w.start_index, maxScan));
             int e = Math.max(0, Math.min(w.end_index, maxScan));
             int[] d = map.mapRange(scanToRaw[s], scanToRaw[e]);
-            if (d == null || d[1] > length)
+            if (d == null || d[1] > length) {
+                if (d != null || map.failed(scanToRaw[s], scanToRaw[e]))
+                    Logging.log(Lvl.Warning, "couldn't place highlight window for <" + entry.id + ">");
                 continue;
+            }
 
             if (builder == null)
                 builder = Compose.builderFrom(annotated);
@@ -146,6 +179,12 @@ public class QbfText {
         if (scanVersion == null)
             scanVersion = Compose.mutableStateOf(0);
         return scanVersion;
+    }
+
+    private static String quote(String s) {
+        if (s == null)
+            return "null";
+        return "\"" + s.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r") + "\"";
     }
 
     private static int colorFor(String label) {

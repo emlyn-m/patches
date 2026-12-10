@@ -4,11 +4,15 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import xyz.emlyn.patch.shared.isStatic
+import xyz.emlyn.patch.shared.paramReg
+import xyz.emlyn.patch.shared.params
+import xyz.emlyn.patch.shared.slots
+import xyz.emlyn.patch.shared.smali
 
 private const val IG_OVERLAY_CLASS = "Lxyz/emlyn/patchextension/qbf/ig/IgOverlay;"
 private const val IG_CAROUSEL_CLASS = "Lxyz/emlyn/patchextension/qbf/ig/IgCarousel;"
@@ -26,14 +30,6 @@ internal fun BytecodePatchContext.installCarouselListener() {
         "invoke-static {p0, p1}, $IG_CAROUSEL_CLASS->onPageChanged(Ljava/lang/Object;I)V"
     )
 }
-
-private val MutableMethod.isStatic get() = AccessFlags.STATIC.isSet(accessFlags)
-private val MutableMethod.params get() = parameterTypes.map { it.toString() }
-private fun slots(type: String) = if (type == "J" || type == "D") 2 else 1
-
-// p-register for parameter index (accounts for `this` + wide params)
-private fun MutableMethod.paramReg(index: Int) =
-    "p${(if (isStatic) 0 else 1) + params.take(index).sumOf(::slots)}"
 
 // IgOverlay.onImageUrl(this, url) at method start, clobbers v0/v1 (unused before first insn)
 private fun MutableMethod.notifyImageUrlAtStart() {

@@ -2,22 +2,22 @@ package xyz.emlyn.patch.twitter.qbf
 
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.string
-import app.morphe.patcher.fieldAccess
-import app.morphe.patcher.InstructionLocation
 import app.morphe.util.cloneMutable
 import app.morphe.util.getMutableMethod
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import xyz.emlyn.patch.shared.dataClassFields
+import xyz.emlyn.patch.shared.property
+import xyz.emlyn.patch.shared.references
+import xyz.emlyn.patch.shared.singleOfType
+import xyz.emlyn.patch.shared.smali
 
 private const val TWEET_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/Tweet;"
 private const val COMPOSE_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/Compose;"
@@ -26,35 +26,10 @@ private const val TEXT_STUBS_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/text
 private const val SPAN_STYLE_PARAMS = 15
 private const val SPAN_STYLE_BACKGROUND_ONLY_MASK = 0xf7ff
 
-internal fun MethodReference.smali() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
-
-internal fun Method.references() = (implementation?.instructions ?: emptyList())
-    .mapNotNull { (it as? ReferenceInstruction)?.reference }
-
 val qbfStubsPatch = bytecodePatch {
     extendWith("extensions/extension.mpe")
 
     execute {
-        fun getFieldFromToString(
-            definingClass: String,
-            prefix: String,
-            maxDist: Int = 2,
-            opcode: Opcode = Opcode.IGET_OBJECT,
-        ): FieldReference {
-            return Fingerprint(
-                definingClass = definingClass,
-                name = "toString",
-                filters = listOf(
-                    string(prefix),
-                    fieldAccess(
-                        definingClass = "this",
-                        opcode = opcode,
-                        location = InstructionLocation.MatchAfterWithin(maxDist),
-                    )
-                )
-            ).instructionMatches.last().getInstruction<ReferenceInstruction>().reference as FieldReference
-        }
-
         fun stub(definingClass: String, name: String, additionalRegisters: Int) =
             mutableClassDefBy(definingClass).let { classDef ->
                 val original = classDef.methods.first { it.name == name }.getMutableMethod()
@@ -66,12 +41,20 @@ val qbfStubsPatch = bytecodePatch {
 
         // Tweet.fromObfuscated() stub
         val availableTweetClass = AvailablePostToStringFingerprint.method.definingClass
-        val postIdField = getFieldFromToString(availableTweetClass, ", postId=")
-        val postTextField = getFieldFromToString(availableTweetClass, ", text=", 4)
-        val notePostField = getFieldFromToString(availableTweetClass, ", notePostState=")
-        val notePostTextField = getFieldFromToString(
-            NotePostStateToStringFingerprint.method.definingClass, "NotePostState(text="
-        )
+        val notePostClass = NotePostStateToStringFingerprint.method.definingClass
+        val displayRangeClass = DisplayTextRangeToStringFingerprint.method.definingClass
+        val postFields = dataClassFields(availableTweetClass)
+        // AvailablePost(entryId, postId, ..., text: String, hasMoreText: Boolean, displayTextRange: DisplayTextRange)
+        val postIdField = postFields.getOrNull(1)?.takeIf { it.type.startsWith("L") }
+            ?: throw PatchException("unexpected data class shape for AvailablePost.postId")
+        val displayRangeIndex =
+            postFields.indexOf(postFields.singleOfType(displayRangeClass, "AvailablePost.displayTextRange"))
+        postFields.property(displayRangeIndex - 1, "Z", "AvailablePost.hasMoreText")
+        val postTextField = postFields.property(displayRangeIndex - 2, "Ljava/lang/String;", "AvailablePost.text")
+        val notePostField = postFields.singleOfType(notePostClass, "AvailablePost.notePostState")
+
+        // NotePostState(text, entities, hasInlineMedia)
+        val notePostTextField = dataClassFields(notePostClass).property(0, "Ljava/lang/String;", "NotePostState.text")
 
         stub(TWEET_CLASS, "fromObfuscated", 5).addInstructionsWithLabels(
             0,
@@ -181,8 +164,10 @@ val qbfStubsPatch = bytecodePatch {
         )
 
         val entityClass = AdjustedTextEntityToStringFingerprint.method.definingClass
-        for ((name, prefix) in listOf("entityStart" to ", adjustedStartIdx=", "entityEnd" to ", adjustedEndIdx=")) {
-            val field = getFieldFromToString(entityClass, prefix, opcode = Opcode.IGET)
+        // AdjustedTextEntity(entity, adjustedStartIdx: Int, adjustedEndIdx: Int)
+        val entityFields = dataClassFields(entityClass)
+        for ((name, index) in listOf("entityStart" to 1, "entityEnd" to 2)) {
+            val field = entityFields.property(index, "I", "AdjustedTextEntity.$name")
             stub(TEXT_STUBS_CLASS, name, 1).addInstructions(
                 0,
                 """
@@ -192,6 +177,49 @@ val qbfStubsPatch = bytecodePatch {
                 """
             )
         }
+
+        val entityModelField = entityFields.getOrNull(0)?.takeIf { it.type.startsWith("L") }
+            ?: throw PatchException("unexpected data class shape for AdjustedTextEntity.entity")
+        stub(TEXT_STUBS_CLASS, "entityModel", 1).addInstructions(
+            0,
+            """
+            check-cast p0, $entityClass
+            iget-object v0, p0, $entityModelField
+            return-object v0
+            """
+        )
+
+        val urlEntityClass = UrlEntityToStringFingerprint.method.definingClass
+        stub(TEXT_STUBS_CLASS, "isUrlEntity", 1).addInstructions(
+            0,
+            """
+            instance-of v0, p0, $urlEntityClass
+            return v0
+            """
+        )
+
+        // UrlEntity(displayUrl: String, expandedUrl: String, url: String, startIdx: Int, endIdx: Int)
+        val urlDisplayField = dataClassFields(urlEntityClass).property(0, "Ljava/lang/String;", "UrlEntity.displayUrl")
+        stub(TEXT_STUBS_CLASS, "urlDisplay", 1).addInstructions(
+            0,
+            """
+            check-cast p0, $urlEntityClass
+            iget-object v0, p0, $urlDisplayField
+            return-object v0
+            """
+        )
+
+        val rangeClass = DisplayTextRangeToStringFingerprint.method.definingClass
+        // DisplayTextRange(startIdx: Int, endIdx: Int)
+        val rangeStartField = dataClassFields(rangeClass).property(0, "I", "DisplayTextRange.startIdx")
+        stub(TEXT_STUBS_CLASS, "rangeStart", 1).addInstructions(
+            0,
+            """
+            check-cast p0, $rangeClass
+            iget v0, p0, $rangeStartField
+            return v0
+            """
+        )
 
         val builderTextField = styleRefs.filterIsInstance<FieldReference>().firstOrNull {
             it.definingClass == builderClass && it.type == "Ljava/lang/StringBuilder;"

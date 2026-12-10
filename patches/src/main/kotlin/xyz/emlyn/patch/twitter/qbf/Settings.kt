@@ -22,8 +22,8 @@ internal val autoOverlay =
     option<Boolean>(key = "autooverlay", title = "Automatically show overlay once scanned", default = false)
 internal val textApi =
     stringOption(key = "apiText", title = "Text API override", description = $$"POST $API, GET $API/{id}")
-internal val imgApi =
-    stringOption(key = "apiImg", title = "Image API override", description = $$"POST $API, GET $API/{id}")
+// internal val imgApi =
+//     stringOption(key = "apiImg", title = "Image API override", description = $$"POST $API, GET $API/{id}")
 
 val qbfSettingsPatch = bytecodePatch {
     extendWith("extensions/extension.mpe")

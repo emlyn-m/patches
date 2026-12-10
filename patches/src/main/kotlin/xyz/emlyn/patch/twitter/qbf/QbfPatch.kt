@@ -2,6 +2,9 @@ package xyz.emlyn.patch.twitter.qbf
 
 import xyz.emlyn.patch.twitter.settings.settingsPatch
 import xyz.emlyn.patch.shared.Constants.TWITTER_COMPAT
+import xyz.emlyn.patch.shared.paramReg
+import xyz.emlyn.patch.shared.params
+import xyz.emlyn.patch.shared.references
 
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -20,6 +23,7 @@ import app.morphe.patcher.patch.option
 import app.morphe.patcher.patch.stringOption
 import app.morphe.util.getFreeRegisterProvider
 import xyz.emlyn.patch.twitter.TwtEnabled
+import xyz.emlyn.patch.shared.smali
 
 private const val EXTENSION_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/QbfTriggerButton;"
 private const val TEXT_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/text/QbfText;"
@@ -38,7 +42,7 @@ val qbfPatch = bytecodePatch(
     autoscan()
     autoOverlay()
     textApi()
-    imgApi()
+    // imgApi()
 
     dependsOn(settingsPatch)
     dependsOn(qbfStubsPatch)
@@ -162,6 +166,17 @@ val qbfPatch = bytecodePatch(
             addInstructions(
                 0,
                 "invoke-static/range {p0 .. p0}, $TEXT_CLASS->onRichTextEntry(Ljava/lang/String;)V"
+            )
+
+            // display text range: used to place the 'visible' text
+            val rangeClass = DisplayTextRangeToStringFingerprint.method.definingClass
+            val rangeParam = params.indexOf(rangeClass)
+            if (rangeParam < 0)
+                throw PatchException("rich text composable has no $rangeClass param")
+            val rangeReg = paramReg(rangeParam)
+            addInstructions(
+                0,
+                "invoke-static/range {$rangeReg .. $rangeReg}, $TEXT_CLASS->onDisplayRange(Ljava/lang/Object;)V"
             )
         }
 

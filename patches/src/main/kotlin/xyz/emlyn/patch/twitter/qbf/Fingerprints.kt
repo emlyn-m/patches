@@ -6,7 +6,6 @@ import app.morphe.patcher.opcode
 import app.morphe.patcher.string
 import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
-import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.resource.ResourceType
 import com.android.tools.smali.dexlib2.Opcode
@@ -92,14 +91,6 @@ object AndroidViewFingerprint : Fingerprint(
 object AvailablePostToStringFingerprint : Fingerprint(
     name = "toString",
     strings = listOf("AvailablePost(entryId="),
-    filters = listOf(
-        string(", postId="),
-        fieldAccess(
-            definingClass = "this",
-            opcode = Opcode.IGET_OBJECT,
-            location = InstructionLocation.MatchAfterWithin(2),
-        ),
-    )
 )
 
 object RichTextBuildFingerprint : Fingerprint(
@@ -139,6 +130,16 @@ object RichTextStyleFingerprint : Fingerprint(
 object AdjustedTextEntityToStringFingerprint : Fingerprint(
     name = "toString",
     strings = listOf("AdjustedTextEntity(entity="),
+)
+
+object DisplayTextRangeToStringFingerprint : Fingerprint(
+    name = "toString",
+    strings = listOf("DisplayTextRange(startIdx="),
+)
+
+object UrlEntityToStringFingerprint : Fingerprint(
+    name = "toString",
+    strings = listOf("UrlEntity(displayUrl="),
 )
 
 object NotePostStateToStringFingerprint : Fingerprint(

@@ -16,12 +16,11 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import xyz.emlyn.patch.twitter.TwtEnabled
+import xyz.emlyn.patch.shared.smali
 
 private const val SETTINGS_CLASS = "Lxyz/emlyn/patchextension/settings/Settings;"
 private const val SETTINGS_STUBS_CLASS = "Lxyz/emlyn/patchextension/settings/SettingsStubs;"
 private const val SETTINGS_ACTIVITY = "xyz.emlyn.patchextension.settings.SettingsActivity"
-
-private fun MethodReference.smali() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
 
 private val settingsResourcePatch = resourcePatch {
     execute {
