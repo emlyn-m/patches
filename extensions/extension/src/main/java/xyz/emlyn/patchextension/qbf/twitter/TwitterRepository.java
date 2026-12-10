@@ -96,7 +96,7 @@ public class TwitterRepository {
         String apiKey = Settings.Prefs.ApiKey.get();
         if (apiKey == null || apiKey.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get api key");
-            main.post(() -> QbfTriggerButton.showToast("No API key configured."));
+            main.post(() -> QbfTriggerButton.showToast("No API key configured - update it in your app settings."));
             return;
         }
 
@@ -105,7 +105,7 @@ public class TwitterRepository {
                 : Settings.Prefs.ApiUrlText.get();
         if (apiUrl == null || apiUrl.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get text API url.");
-            main.post(() -> QbfTriggerButton.showToast("No text API configured."));
+            main.post(() -> QbfTriggerButton.showToast("No text API configured - update it in your app settings."));
             return;
         }
 
@@ -114,14 +114,14 @@ public class TwitterRepository {
                 : Settings.Prefs.ModelText.get();
         if (model == null || model.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get text model.");
-            main.post(() -> QbfTriggerButton.showToast("No text model configured."));
+            main.post(() -> QbfTriggerButton.showToast("No text model configured - update it in your app settings."));
             return;
         }
 
         Tweet entry = ids.get(id);
         if (entry == null) {
-            Logging.log(Lvl.Error, "Failed to get post data");
-            QbfTriggerButton.showToast("Unable to get post data.");
+            Logging.log(Lvl.Error, "No data loaded for tweet " + id);
+            QbfTriggerButton.showToast("No tweet data to scan. Try reloading the post if possible.");
             return;
         }
         if (entry.scanning) {
@@ -142,9 +142,10 @@ public class TwitterRepository {
         executor.execute(() -> {
             Result<QbfJson.TextScan, String> scanResult = QbfNet.checkText(apiKey, apiUrl, model, scanText);
             QbfJson.TextScan scan = scanResult.unwrapOr(null);
-            if (scan == null)
+            if (scan == null) {
                 Logging.log(Lvl.Error, "Error in text scan: " + scanResult.err());
-            else
+                main.post(() -> QbfTriggerButton.showToast(scanResult.err()));
+            } else
                 remapWindows(scanId, scanText, scan);
 
             synchronized (TwitterRepository.class) {
@@ -181,8 +182,9 @@ public class TwitterRepository {
     public static synchronized void toggleOverlay(String id, View view, Consumer<View> redraw) {
         Tweet entry = entry(id);
         if (entry == null || entry.result == null) {
-            Logging.log(Lvl.Error, "No data for requested tweet");
-            main.post(() -> QbfTriggerButton.showToast("No data was found for the requested tweet"));
+            // entry/result evicted since the click listener checked it - scan instead
+            Logging.log(Lvl.Warning, "No result for tweet " + id + " when toggling overlay, scanning instead.");
+            checkAI(id, view, redraw);
             return;
         }
         entry.overlayVisible = !entry.overlayVisible;

@@ -1,6 +1,9 @@
 package xyz.emlyn.patchextension.qbf.api;
 
 import xyz.emlyn.patchextension.shared.Result;
+import xyz.emlyn.patchextension.shared.logging.Logging;
+import xyz.emlyn.patchextension.shared.logging.Lvl;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,18 +24,20 @@ public class QbfJson {
         try {
             return Result.Ok(model.toJson().toString());
         } catch (JSONException e) {
-            return Result.Err("Failed to serialize request: " + e.getMessage());
+            Logging.log(Lvl.Error, "Failed to serialize: " + e.getMessage());
+            return Result.Err("Failed to serialize data");
         }
     }
 
     public static <T> Result<T, String> deserialize(String raw, FromJson<T> parser) {
         if (raw == null) {
-            return Result.Err("Empty response");
+            return Result.Err("Empty data");
         }
         try {
             return Result.Ok(parser.fromJson(new JSONObject(raw)));
         } catch (JSONException e) {
-            return Result.Err("Failed to parse response (" + e.getMessage() + "): " + raw);
+            Logging.log(Lvl.Error, "Failed to deserialize: " + e.getMessage());
+            return Result.Err("Failed to parse data");
         }
     }
 
@@ -93,10 +98,12 @@ public class QbfJson {
 
     public static class StageResponse {
         public String stage;
+        public String headline;
 
         public static StageResponse fromJson(JSONObject o) {
             StageResponse r = new StageResponse();
             r.stage = str(o, "stage");
+            r.headline = str(o, "headline");
             return r;
         }
     }

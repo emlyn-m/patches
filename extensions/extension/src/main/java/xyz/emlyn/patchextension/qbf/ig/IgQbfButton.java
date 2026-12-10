@@ -10,6 +10,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -31,11 +32,21 @@ public class IgQbfButton {
         showToast(msg, Toast.LENGTH_SHORT);
     }
 
+    private static final long TOAST_DEDUP_MS = 5000;
+    private static String lastToast = null;
+    private static long lastToastAt = 0;
+
     public static void showToast(String msg, int duration) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             main.post(() -> showToast(msg, duration));
             return;
         }
+        // main thread only from here. skip repeats so failures don't queue a pile of identical toasts
+        long now = SystemClock.uptimeMillis();
+        if (msg == null || (msg.equals(lastToast) && now - lastToastAt < TOAST_DEDUP_MS))
+            return;
+        lastToast = msg;
+        lastToastAt = now;
         Context context;
         try {
             context = context();
@@ -110,7 +121,7 @@ public class IgQbfButton {
                     Post post = Post.fromUiState(uiState);
                     // should never be possible
                     if (Post.videoPages(IgMedia.fromUiState(uiState)).contains(IgCarousel.currentPage(post.id))) {
-                        showToast("Video scanning unsupported");
+                        showToast("Video scanning is not supported (yet)");
                         return Unit.INSTANCE;
                     }
                     boolean hasResult = InstagramRepository.registerData(post);
@@ -123,9 +134,6 @@ public class IgQbfButton {
                         return Unit.INSTANCE;
                     }
 
-                    String error = InstagramRepository.currentError(post.id);
-                    if (error != null)
-                        showToast("Retrying, last scan failed: " + error);
                     InstagramRepository.checkAI(post.id);
                 } catch (Throwable t) {
                     Logging.log(Lvl.Error, "Error inside IgQbfButton onClick: " + t);

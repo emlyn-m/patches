@@ -17,6 +17,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.os.SystemClock;
 import android.view.Gravity;
 
 import java.util.ArrayList;
@@ -56,7 +57,18 @@ public class QbfTriggerButton {
                 TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, px, ctx.getResources().getDisplayMetrics()));
     }
 
+    private static final long TOAST_DEDUP_MS = 5000;
+    private static String lastToast = null;
+    private static long lastToastAt = 0;
+
+    // main thread only
     public static void showToast(String msg) {
+        // autoscans can fail once per tweet while scrolling; don't queue a pile of identical toasts
+        long now = SystemClock.uptimeMillis();
+        if (msg == null || (msg.equals(lastToast) && now - lastToastAt < TOAST_DEDUP_MS))
+            return;
+        lastToast = msg;
+        lastToastAt = now;
         try {
             Toast.makeText(context(), msg, Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
@@ -237,8 +249,6 @@ public class QbfTriggerButton {
                     try {
                         Object tag = v.getTag(QbfTriggerButton.TAG_POSTID);
                         Tweet entry = (tag != null) ? TwitterRepository.entry(tag.toString()) : null;
-                        if (entry != null && entry.error != null)
-                            QbfTriggerButton.showToast("Retrying, last scan failed: " + entry.error);
                         if (entry == null || entry.result == null)
                             TwitterRepository.checkAI(twt.id, v, v2 -> QbfTriggerButton.redraw(v2));
                         else
@@ -331,7 +341,8 @@ public class QbfTriggerButton {
             bg.setStroke(0, TwtColor.NONE);
             throbber.stop();
 
-            // night text is black by default, but the low end of the scale is too dark for it
+            // night text is black by default, but the low end of the scale is too dark for
+            // it
             b.setTextColor(isNight ? TwtColor.textOn(color) : TwtColor.TEXT_NIGHT);
             b.showText(prefix + " " + String.valueOf(Math.round(100 * score)) + "%");
 

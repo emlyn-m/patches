@@ -78,11 +78,6 @@ public class InstagramRepository {
         return entry == null ? null : entry.results.get(IgCarousel.currentPage(id));
     }
 
-    public static synchronized String currentError(String id) {
-        Post entry = ids.get(id);
-        return entry == null ? null : entry.errors.get(IgCarousel.currentPage(id));
-    }
-
     public static synchronized Post postForImage(String key) {
         String postId = images.get(key);
         return postId == null ? null : ids.get(postId);
@@ -91,8 +86,8 @@ public class InstagramRepository {
     public static synchronized void checkAI(String id) {
         Post entry = ids.get(id);
         if (entry == null) {
-            Logging.log(Lvl.Error, "Failed to get post data!");
-            IgQbfButton.showToast("Unable to get post data.");
+            Logging.log(Lvl.Error, "No data loaded for post " + id);
+            IgQbfButton.showToast("No post data to scan. Try reloading the post if possible.");
             return;
         }
         int scanPage = IgCarousel.currentPage(entry.id);
@@ -104,7 +99,7 @@ public class InstagramRepository {
         String apiKey = QbfSettings.Prefs.ApiKey.get();
         if (apiKey == null || apiKey.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get api key");
-            main.post(() -> IgQbfButton.showToast("No API key configured."));
+            main.post(() -> IgQbfButton.showToast("No API key configured - update it in your app settings."));
             return;
         }
 
@@ -112,7 +107,7 @@ public class InstagramRepository {
                 : QbfSettings.Prefs.ApiUrlImage.get();
         if (apiUrl == null || apiUrl.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get image API url.");
-            main.post(() -> IgQbfButton.showToast("No image API configured."));
+            main.post(() -> IgQbfButton.showToast("No image API configured - update it in your app settings."));
             return;
         }
 
@@ -120,7 +115,7 @@ public class InstagramRepository {
                 : QbfSettings.Prefs.ModelImage.get();
         if (model == null || model.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get image model.");
-            main.post(() -> IgQbfButton.showToast("No Image model configured."));
+            main.post(() -> IgQbfButton.showToast("No Image model configured - update it in your app settings."));
             return;
         }
 
@@ -134,7 +129,7 @@ public class InstagramRepository {
         Object imageUrl = IgOverlay.imageUrlFor(scanId, scanPage);
         if (imageUrl == null) {
             Logging.log(Lvl.Error, "No view showing page " + scanPage + " of post " + scanId);
-            IgQbfButton.showToast("Unable to find post image.");
+            IgQbfButton.showToast("Failed to load image for page " + (scanPage + 1));
             return;
         }
         int urlWidth = IgMedia.imageWidth(imageUrl);
@@ -203,12 +198,14 @@ public class InstagramRepository {
         Post entry = ids.get(id);
         int page = IgCarousel.currentPage(id);
         if (entry == null || !entry.results.containsKey(page)) {
-            Logging.log(Lvl.Error, "No result for post " + id + "(page " + page + "), not toggling overlay.");
+            // entry/result evicted since the click listener checked it - scan instead
+            Logging.log(Lvl.Warning, "No result for post " + id + " (page " + page + ") when toggling overlay, scanning instead.");
+            checkAI(id);
             return;
         }
         QbfJson.ImageScan result = entry.results.get(page);
         if (result.heatmap == null || result.heatmap.grid == null) {
-            IgQbfButton.showToast("No overlay available for this page");
+            IgQbfButton.showToast("API did not return a heatmap");
             return;
         }
         entry.overlayVisible = !entry.overlayVisible;

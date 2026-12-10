@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -96,9 +97,12 @@ class Network {
             } else {
                 return Result.Err(new NetErr(responseCode, null));
             }
+        } catch (MalformedURLException e) {
+            Logging.log(Lvl.Error, "make_req bad url \"" + url_s + "\": " + e);
+            return Result.Err(new NetErr(NetErr.NO_STATUS, "Invalid API URL - check it in your app settings."));
         } catch (Exception e) {
-            Logging.log(Lvl.Error, "make_req error: " + e.getMessage());
-            return Result.Err(new NetErr(NetErr.NO_STATUS, String.valueOf(e)));
+            Logging.log(Lvl.Error, "make_req error: " + e);
+            return Result.Err(new NetErr(NetErr.NO_STATUS, "Connection error."));
         } finally {
             if (conn != null) {
                 conn.disconnect();
@@ -166,8 +170,10 @@ public class QbfNet {
             return Result.Err(taskRespRes.err().msg);
         Result<QbfJson.IdResponse, String> idResp = QbfJson.deserialize(taskRespRes.unwrap(),
                 QbfJson.IdResponse::fromJson);
-        if (!idResp.ok)
-            return Result.Err("API returned unexpected response - " + idResp.err());
+        if (!idResp.ok) {
+            Logging.log(Lvl.Error, "API returned unexpected response when submitting task - " + idResp.err());
+            return Result.Err("API returned unexpected response when submitting task.");
+        }
         QbfJson.IdResponse id = idResp.unwrap();
 
         int retries = 0;
@@ -178,10 +184,13 @@ public class QbfNet {
                 Result<QbfJson.StageResponse, String> stageRes = QbfJson.deserialize(queryResult,
                         QbfJson.StageResponse::fromJson);
                 if (stageRes.ok) {
-                    String stage = stageRes.unwrap().stage;
-                    if ("STAGE_FAILED".equals(stage)) {
-                        return Result.Err("Query failed: " + queryResult);
-                    } else if ("STAGE_SUCCESS".equals(stage)) {
+                    QbfJson.StageResponse stage = stageRes.unwrap();
+                    if ("STAGE_FAILED".equals(stage.stage)) {
+                        Logging.log(Lvl.Error, "Scan task failed: " + queryResult);
+                        String reason = (stage.headline == null || stage.headline.isBlank()) ? "unknown error"
+                                : stage.headline;
+                        return Result.Err("Scan failed: " + reason);
+                    } else if ("STAGE_SUCCESS".equals(stage.stage)) {
                         return QbfJson.deserialize(queryResult, parser);
                     }
                 } else {
@@ -195,11 +204,10 @@ public class QbfNet {
                 Thread.sleep(Math.round(Math.random() * Math.min(RETRY_MAX, RETRY_BASE * Math.pow(2, retries))));
             } catch (InterruptedException _ignored) {
                 Thread.currentThread().interrupt();
-                String last = resultRaw.ok ? resultRaw.unwrap() : resultRaw.err().msg;
-                return Result.Err("Task cancelled while waiting to retry. Last response: " + last);
+                return Result.Err("Scan cancelled");
             }
         }
 
-        return Result.Err("No scan found after timeout");
+        return Result.Err("Timed out while waiting for scan to complete.");
     }
 }
