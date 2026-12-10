@@ -1,3 +1,9 @@
+## [1.0.0-dev.6](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-10)
+
+### Bug Fixes
+
+* correct bug in text display mapping ([1898f68](https://github.com/emlyn-m/patches/commit/1898f685d4ed5b3e0b8661670a95ead5bb446feb))
+
 ## [1.0.0-dev.5](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-10)
 
 ### New Features
