@@ -15,9 +15,9 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 ## Available Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0-dev.4](https://github.com/emlyn-m/patches/releases/tag/v1.0.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;5 patches total
+> **[v1.0.0-dev.5](https://github.com/emlyn-m/patches/releases/tag/v1.0.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;6 patches total
 <details open>
-<summary>✦ X&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<summary>✦ X&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
 <br>
 
 **Supported versions:**
@@ -28,8 +28,9 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 | Patch | Description 
 |----------|----------------|
 | [Bypass Age Verification](#bypass-age-verification) | Disable age verification requirement for sensitive media. |
-| [Disable For You](#disable-for-you) | Disable the 'For You' feed. |
-| [Disable Grok](#disable-grok) | Removes various Grok triggers. |
+| [Hide Ads](#hide-ads) | Removes promoted posts and image ads from timelines. |
+| [Hide For You](#hide-for-you) | Hides the 'For You' feed. |
+| [Hide Grok](#hide-grok) | Hides various Grok triggers. |
 | [qbf](#qbf) | todo. |
 
 </details>

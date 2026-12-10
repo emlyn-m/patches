@@ -1,3 +1,11 @@
+## [1.0.0-dev.5](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-10)
+
+### New Features
+
+* hide ads ([62a7bd1](https://github.com/emlyn-m/patches/commit/62a7bd1db93542fbacc06bf1c3f5f80839d3c0d1))
+* more consistency in patch naming ([3d58e31](https://github.com/emlyn-m/patches/commit/3d58e31a798b9156b21b72b0370e19a6360017f5))
+* **qbf:** improved colormaps ([3dfc701](https://github.com/emlyn-m/patches/commit/3dfc701e41f91d59907aac9e2a3e3d767c9bc958))
+
 ## [1.0.0-dev.4](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-07)
 
 ### New Features

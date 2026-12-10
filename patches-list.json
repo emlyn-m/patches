@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.4",
+  "version": "1.0.0-dev.5",
   "patches": [
     {
       "name": "Bypass Age Verification",
@@ -29,8 +29,8 @@
       "options": []
     },
     {
-      "name": "Disable For You",
-      "description": "Disable the 'For You' feed.",
+      "name": "Hide Ads",
+      "description": "Removes promoted posts and image ads from timelines.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -55,8 +55,34 @@
       "options": []
     },
     {
-      "name": "Disable Grok",
-      "description": "Removes various Grok triggers.",
+      "name": "Hide For You",
+      "description": "Hides the 'For You' feed.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.twitter.android",
+          "name": "X",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#1DA1F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "12.35.0-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Grok",
+      "description": "Hides various Grok triggers.",
       "default": true,
       "category": null,
       "compatiblePackages": [
