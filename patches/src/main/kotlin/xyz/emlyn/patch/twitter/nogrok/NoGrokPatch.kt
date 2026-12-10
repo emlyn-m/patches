@@ -25,8 +25,8 @@ import xyz.emlyn.patch.twitter.TwtEnabled
 
 @Suppress("unused")
 val noGrokPatch = bytecodePatch(
-    name = "Disable Grok",
-    description = "Removes various Grok triggers.",
+    name = "Hide Grok",
+    description = "Hides various Grok triggers.",
     default = true
 ) {
     compatibleWith(TWITTER_COMPAT)

@@ -14,8 +14,8 @@ import xyz.emlyn.patch.twitter.TwtEnabled
 
 @Suppress("unused")
 val noForYouPatch = bytecodePatch(
-    name = "Disable For You",
-    description = "Disable the 'For You' feed.",
+    name = "Hide For You",
+    description = "Hides the 'For You' feed.",
     default = true
 ) {
     compatibleWith(TWITTER_COMPAT)
