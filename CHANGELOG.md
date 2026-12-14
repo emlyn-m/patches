@@ -1,3 +1,10 @@
+## [1.0.0-dev.8](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-14)
+
+### Bug Fixes
+
+* **qbf:** hide instagram api key when unfocused ([28cc42d](https://github.com/emlyn-m/patches/commit/28cc42d8f462283eadc26f00ccd74a3a620e9eb9))
+* **qbf:** keep custom font on password fields after focus change ([6a90277](https://github.com/emlyn-m/patches/commit/6a90277d0c82825ee0afc44c3173842e2a2d07be))
+
 ## [1.0.0-dev.7](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-10)
 
 ### Bug Fixes
