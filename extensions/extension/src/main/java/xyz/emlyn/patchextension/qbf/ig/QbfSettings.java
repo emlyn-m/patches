@@ -81,10 +81,9 @@ public class QbfSettings {
             return Result.Err("Key cannot be empty");
         };
 
-        // todo: show/hide
         apiKeyEntry = InstagramSettingsUI.entryText(ctx, root, "API Key", null,
                 "sk-6963616e7462656c696576656974736e6f74616e6170696b657921",
-                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD,
                 Prefs.ApiKey, validNormApiKey).first;
 
         autoOverlayEntry = InstagramSettingsUI.entryBoolean(ctx, root, "Automatically show overlay",
