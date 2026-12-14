@@ -227,6 +227,8 @@ public class TwitterSettingsUI {
                 if (inputType == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
                     ((EditText) v)
                             .setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                    // setInputType forces monospace for password variations; restore our font
+                    ((EditText) v).setTypeface(ctx.font(FONT));
                 }
                 v.post(() -> ((EditText) v).setSelection(((TextView) v).getText().length()));
             } else {
@@ -242,6 +244,7 @@ public class TwitterSettingsUI {
                 }
                 if (inputType == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
                     ((EditText) v).setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                    ((EditText) v).setTypeface(ctx.font(FONT));
                 }
             }
         });
