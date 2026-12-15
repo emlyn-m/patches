@@ -33,3 +33,11 @@ object BuildTabFingerprint : Fingerprint(
         resourceLiteral(ResourceType.STRING, "swish_following_tweets")
     )
 )
+
+object PostDeeplinkRouteFingerprint : Fingerprint(
+    returnType = "Ljava/util/List;",
+    parameters = listOf("Landroid/net/Uri;", "L"),
+    filters = listOf(
+        string("/i/status/{postId}/quotes")
+    )
+)

@@ -32,6 +32,15 @@ val noForYouPatch = bytecodePatch(
             """
         )
 
+        // links may be routed into for you timeline specifically,
+        // force set flag to 0
+        PostDeeplinkRouteFingerprint.method.addInstructions(
+            0,
+            """
+            const/4 p2, 0x0
+            """
+        )
+
         BuildTabFingerprint.method.findInstructionIndicesReversedOrThrow(opcode(Opcode.FILLED_NEW_ARRAY)).forEach { i ->
             val followingReg = BuildTabFingerprint.method.getInstruction<BuilderInstruction35c>(i).getRegisterD()
             val tabGroupClass = TabFingerprint.classDef
