@@ -52,6 +52,25 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 
 <!-- PATCHES_END -->
 
+## Formatting
+
+Code is formatted with [Spotless](https://github.com/diffplug/spotless), set up to match the IDE:
+
+- **Java**: Eclipse JDT formatter with `config/formatter/eclipse-java.xml`, which is the exact
+  profile jdtls (Zed/VS Code Java) uses by default: Eclipse built-in, 4 spaces, 120 columns,
+  `//` comments wrapped at 80.
+- **Kotlin / `.gradle.kts`**: whitespace only (trailing whitespace, tabs, final newline).
+
+A pre-commit hook formats **only the staged files** and re-stages them. Enable it once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Skip it for a single commit with `git commit --no-verify`. To check or format by hand, run
+`./gradlew spotlessCheck` or `./gradlew spotlessApply`. Note that `spotlessApply` formats the
+whole tree.
+
 ## License
 
 This software is licensed under the [GNU General Public License v3.0](LICENSE).
