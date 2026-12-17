@@ -5,23 +5,25 @@ import xyz.emlyn.patchextension.shared.logging.Lvl;
 import xyz.emlyn.patchextension.qbf.api.QbfJson;
 import xyz.emlyn.patchextension.qbf.ui.Color;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.Toast;
 
+import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
+import xyz.emlyn.patchextension.shared.Threads;
+import xyz.emlyn.patchextension.shared.ui.Ui;
 
 @SuppressWarnings("unused")
 public class IgQbfButton {
-    private static final Handler main = new Handler(Looper.getMainLooper());
     private static final Map<String, Integer> drawableRes = new HashMap<>();
 
     private static Context context() throws Exception {
@@ -37,11 +39,12 @@ public class IgQbfButton {
     private static long lastToastAt = 0;
 
     public static void showToast(String msg, int duration) {
-        if (Looper.myLooper() != Looper.getMainLooper()) {
-            main.post(() -> showToast(msg, duration));
+        if (!Threads.isMain()) {
+            Threads.main(() -> showToast(msg, duration));
             return;
         }
-        // main thread only from here. skip repeats so failures don't queue a pile of identical toasts
+        // main thread only from here. skip repeats so failures don't queue a pile of
+        // identical toasts
         long now = SystemClock.uptimeMillis();
         if (msg == null || (msg.equals(lastToast) && now - lastToastAt < TOAST_DEDUP_MS))
             return;
@@ -112,6 +115,20 @@ public class IgQbfButton {
             Logging.log(Lvl.Error, "Error while building drawable: " + t + ", skipping post.");
             return new ColorDrawable(Color.NONE);
         }
+    }
+
+    // rip view from litho clickevent
+    static Activity activity(Object event) {
+        try {
+            for (Field f : event.getClass().getFields())
+                if (View.class.isAssignableFrom(f.getType())) {
+                    View view = (View) f.get(event);
+                    return view == null ? null : Ui.activity(view.getContext());
+                }
+        } catch (Throwable t) {
+            Logging.log(Lvl.Error, "qbf.ig click event activity threw: " + t);
+        }
+        return null;
     }
 
     public static Function1<Object, Object> onClick(Object uiState) {

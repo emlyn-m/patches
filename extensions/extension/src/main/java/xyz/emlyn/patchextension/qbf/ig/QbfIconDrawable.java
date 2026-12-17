@@ -18,6 +18,7 @@ import java.util.Set;
 
 import xyz.emlyn.patchextension.qbf.api.QbfJson;
 import xyz.emlyn.patchextension.qbf.ui.Color;
+import xyz.emlyn.patchextension.shared.ui.ColorMath;
 
 // Reads state from + is invalidated by InstagramRepository
 public final class QbfIconDrawable extends Drawable {
@@ -68,7 +69,7 @@ public final class QbfIconDrawable extends Drawable {
     // theme UFI colour (dark mode). light icons -> dark ui
     public void setColor(int color) {
         arcPaint.setColor(color);
-        boolean dark = Color.isLight(color);
+        boolean dark = ColorMath.isLight(color);
         if (dark != onDark) {
             onDark = dark;
             shownResult = null; // re-tint

@@ -5,7 +5,7 @@ import java.util.WeakHashMap;
 
 import xyz.emlyn.patchextension.shared.logging.Logging;
 import xyz.emlyn.patchextension.shared.logging.Lvl;
-import xyz.emlyn.patchextension.qbf.api.Lru;
+import xyz.emlyn.patchextension.shared.Lru;
 
 // Carousel swipe listener.@SuppressWarnings("unused")
 public class IgCarousel {

@@ -3,10 +3,10 @@ package xyz.emlyn.patchextension.settings;
 import android.animation.LayoutTransition;
 import android.app.ActionBar;
 import android.app.Activity;
-import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.content.Context;
+import android.content.Intent;
 import android.view.View;
 import android.view.MenuItem;
 import android.view.MotionEvent;
@@ -21,15 +21,28 @@ import android.widget.EditText;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import xyz.emlyn.patchextension.shared.ui.Ui;
 
 public class SettingsActivity extends Activity {
+    private static final String EXTRA_PAGE = "xyz.emlyn.patchextension.settings.PAGE";
+    private static final String EXTRA_TITLE = "xyz.emlyn.patchextension.settings.TITLE";
+
+    // opens a sub-page, drawn by whichever patch owns `page` (see drawPage)
+    public static Intent pageIntent(Context ctx, String page, String title) {
+        return new Intent(ctx, SettingsActivity.class)
+                .putExtra(EXTRA_PAGE, page)
+                .putExtra(EXTRA_TITLE, title);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(isNight()
                 ? android.R.style.Theme_DeviceDefault
                 : android.R.style.Theme_DeviceDefault_Light);
         super.onCreate(savedInstanceState);
-        setTitle("Patches");
+        String page = getIntent().getStringExtra(EXTRA_PAGE);
+        String title = getIntent().getStringExtra(EXTRA_TITLE);
+        setTitle(page != null && title != null ? title : "Patches");
 
         ActionBar actionBar = getActionBar();
         if (actionBar != null)
@@ -41,7 +54,10 @@ public class SettingsActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
 
         root.setLayoutTransition(new LayoutTransition());
-        this.drawGroups(root);
+        if (page == null)
+            this.drawGroups(root);
+        else
+            this.drawPage(root, page);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
@@ -90,6 +106,10 @@ public class SettingsActivity extends Activity {
         // patches inject their own calls here
     }
 
+    private void drawPage(LinearLayout root, String page) {
+        // patches inject their own calls here; each draws only the page ids it owns
+    }
+
     @SuppressWarnings("deprecation")
     private void lightStatusBar() {
         Window window = getWindow();
@@ -110,13 +130,11 @@ public class SettingsActivity extends Activity {
     }
 
     public boolean isNight() {
-        int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        return mode == Configuration.UI_MODE_NIGHT_YES;
+        return Ui.isNight(this);
     }
 
     public int dp(int v) {
-        return Math
-                .round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+        return Ui.dp(this, v);
     }
 
     public int color(int light, int night) {

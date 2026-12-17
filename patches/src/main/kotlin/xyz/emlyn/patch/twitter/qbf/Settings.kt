@@ -19,7 +19,7 @@ internal val apiKey =
     stringOption(key = "apiKey", title = "API Key", description = "Sent as `x-api-key`", required = true)
 internal val autoscan = option<Boolean>(key = "autoscan", title = "Automatically scan posts", default = false)
 internal val autoOverlay =
-    option<Boolean>(key = "autooverlay", title = "Automatically show overlay once scanned", default = false)
+    option<Boolean>(key = "autooverlay", title = "Automatically show overlay once scanned", default = true)
 internal val textApi =
     stringOption(key = "apiText", title = "Text API override", description = $$"POST $API, GET $API/{id}")
 // internal val imgApi =
@@ -36,6 +36,16 @@ val qbfSettingsPatch = bytecodePatch {
             0,
             """
             invoke-static {p0, p1}, $QBF_SETTINGS->draw(${SETTINGS_CLASS}Landroid/widget/LinearLayout;)V
+            """
+        )
+
+        Fingerprint(
+            definingClass = SETTINGS_CLASS,
+            name = "drawPage"
+        ).method.addInstructions(
+            0,
+            """
+            invoke-static {p0, p1, p2}, $QBF_SETTINGS->drawPage(${SETTINGS_CLASS}Landroid/widget/LinearLayout;Ljava/lang/String;)V
             """
         )
 

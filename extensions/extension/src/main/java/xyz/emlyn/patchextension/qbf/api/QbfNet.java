@@ -140,8 +140,8 @@ public class QbfNet {
     }
 
     public static Result<QbfJson.TextScan, String> checkText(String apiKey, String endpoint, String model,
-            String text) {
-        return QbfNet.scan(apiKey, endpoint + "/task", new QbfJson.TextRequest(text, model, false),
+            String text, boolean publicDashboardLink) {
+        return QbfNet.scan(apiKey, endpoint + "/task", new QbfJson.TextRequest(text, model, publicDashboardLink),
                 QbfJson.TextScan::fromJson);
     }
 

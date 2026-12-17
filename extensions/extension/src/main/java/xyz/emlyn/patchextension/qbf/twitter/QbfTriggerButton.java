@@ -3,8 +3,10 @@ package xyz.emlyn.patchextension.qbf.twitter;
 import xyz.emlyn.patchextension.shared.logging.Logging;
 import xyz.emlyn.patchextension.shared.logging.Lvl;
 import xyz.emlyn.patchextension.qbf.api.QbfJson;
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
@@ -12,12 +14,15 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
-import android.util.TypedValue;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.os.SystemClock;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.Gravity;
 
 import java.util.ArrayList;
@@ -26,6 +31,8 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import kotlin.jvm.functions.Function1;
+import xyz.emlyn.patchextension.shared.ui.BottomSheet;
+import xyz.emlyn.patchextension.shared.ui.Ui;
 
 @SuppressWarnings("unused")
 public class QbfTriggerButton {
@@ -50,11 +57,6 @@ public class QbfTriggerButton {
 
     private static Context context() throws Exception {
         return (Context) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
-    }
-
-    private static int dp(Context ctx, float px) {
-        return Math.round(
-                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, px, ctx.getResources().getDisplayMetrics()));
     }
 
     private static final long TOAST_DEDUP_MS = 5000;
@@ -91,10 +93,10 @@ public class QbfTriggerButton {
         ButtonView(Context context, float scale) {
             super(context);
             this.scale = scale;
-            int padH = dp(context, 6f * scale);
-            int padV = dp(context, 2.25f * scale);
+            int padH = Ui.dp(context, 6f * scale);
+            int padV = Ui.dp(context, 2.25f * scale);
             setPadding(padH, padV, padH, padV);
-            float radius = dp(context, 11.5f * scale);
+            float radius = Ui.dp(context, 11.5f * scale);
 
             icon = new ImageView(context);
             int iconRes = context.getResources().getIdentifier("qbf_icon", "drawable", context.getPackageName());
@@ -104,8 +106,7 @@ public class QbfTriggerButton {
                 Logging.log(Lvl.Error, "qbf_icon drawable not found");
 
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            int iconSize = Math.round(TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_SP, 12 * scale, context.getResources().getDisplayMetrics()));
+            int iconSize = Ui.sp(context, 12 * scale);
             addView(icon, CHILD_ICON, new FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER));
 
             text = new TextView(context);
@@ -132,7 +133,7 @@ public class QbfTriggerButton {
             showOverlay2.setCornerRadius(radius);
             showOverlay2.setColor(TwtColor.NONE);
 
-            throbber = new BorderThrobberDrawable(dp(context, 0.75f * scale), radius, TwtColor.AI_AI);
+            throbber = new BorderThrobberDrawable(Ui.dp(context, 0.75f * scale), radius, TwtColor.AI_AI);
 
             setBackground(new LayerDrawable(new Drawable[] { bg, showOverlay1, showOverlay2, throbber }));
         }
@@ -249,21 +250,86 @@ public class QbfTriggerButton {
                     try {
                         Object tag = v.getTag(QbfTriggerButton.TAG_POSTID);
                         Tweet entry = (tag != null) ? TwitterRepository.entry(tag.toString()) : null;
-                        if (entry == null || entry.result == null)
-                            TwitterRepository.checkAI(twt.id, v, v2 -> QbfTriggerButton.redraw(v2));
-                        else
-                            TwitterRepository.toggleOverlay(twt.id, v, v2 -> QbfTriggerButton.redraw(v2));
+
+                        if (entry != null && entry.scanning) {
+                            QbfTriggerButton.showToast("Scan in progress");
+                            return;
+                        }
+
+                        Activity activity = Ui.activity(v.getContext());
+                        if (activity == null) {
+                            Logging.log(Lvl.Error, "qbf button tapped with no activity in context chain, ignoring");
+                            return;
+                        }
+                        TwtBottomSheet sheet = new TwtBottomSheet(activity);
+                        if (entry == null || entry.result == null) {
+                            /// todo: need icons
+                            sheet
+                                    .toggle("ic_vector_browser_globe", "Create public link?", "public-link",
+                                            Settings.Prefs.PublicLink.get())
+                                    .divider()
+                                    .option((String) null, "Scan now", (BottomSheet bottomSheet) -> {
+                                        boolean publicLink = bottomSheet.get("public-link", false);
+                                        Settings.Prefs.PublicLink.put(publicLink);
+                                        TwitterRepository.checkAI(twt.id, publicLink, v,
+                                                v2 -> QbfTriggerButton.redraw(v2));
+                                    });
+                        } else {
+                            String verdictRaw = Verdict.labelLong(entry.result.prediction_short,
+                                    entry.result.fraction_ai,
+                                    entry.result.fraction_ai_assisted, entry.result.fraction_human);
+                            int verdictColor = Verdict.color(entry.result.fraction_ai,
+                                    entry.result.fraction_ai_assisted);
+                            Spannable verdictSpan = new SpannableString(verdictRaw);
+                            verdictSpan.setSpan(new StyleSpan(Typeface.BOLD), 0, verdictRaw.length(),
+                                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            verdictSpan.setSpan(new ForegroundColorSpan(verdictColor), 0, verdictRaw.length(),
+                                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                            /// todo: need icons
+                            sheet
+                                    .text("", "Model used", entry.result.version)
+                                    .text("", "Scan result", verdictSpan);
+
+                            if (entry.result.dashboard_link != null && !entry.result.dashboard_link.isEmpty())
+                                sheet.option("", "Dashboard link", entry.result.dashboard_link, (BottomSheet _s) -> {
+                                    try {
+                                        ClipboardManager cm = (ClipboardManager) context()
+                                                .getSystemService(Context.CLIPBOARD_SERVICE);
+                                        cm.setPrimaryClip(
+                                                ClipData.newPlainText("Scan link", entry.result.dashboard_link));
+                                        QbfTriggerButton.showToast("Copied scan link");
+                                    } catch (Exception e) {
+                                        Logging.log(Lvl.Error, "Failed to copy link -- " + e);
+                                        QbfTriggerButton.showToast("Failed to copy link");
+                                    }
+                                });
+                            else
+                                sheet.option("", "Re-scan for shareable link", () -> {
+                                    QbfTriggerButton.showToast("Re-scanning for shareable link...");
+                                    TwitterRepository.checkAI(twt.id, true, v,
+                                            v2 -> QbfTriggerButton.redraw(v2));
+                                });
+
+                            sheet
+                                    .divider()
+                                    .option("", entry.overlayVisible ? "Hide overlay" : "Show overlay",
+                                            () -> TwitterRepository.toggleOverlay(twt.id, v,
+                                                    v2 -> QbfTriggerButton.redraw(v2)));
+                        }
+                        sheet.show();
+
                     } catch (Exception e) {
                         Logging.log(Lvl.Error, "qbf click listener threw: " + e);
                     }
                 });
 
-                // don't autoscan failed posts, update() reruns on every recompose
+                // don't autoscan posts already scanned or failed; update() reruns on every recompose
                 Tweet registered = TwitterRepository.entry(twt.id);
-                boolean failed = registered != null && registered.error != null;
-                if (Settings.Prefs.Autoscan.get() && !failed) {
+                boolean done = registered != null && (registered.error != null || registered.result != null);
+                if (Settings.Prefs.Autoscan.get() && !done) {
                     if (Settings.Prefs.AutoscanLength.get() <= twt.longText.length()) {
-                        TwitterRepository.checkAI(twt.id, view, v2 -> QbfTriggerButton.redraw(v2));
+                        TwitterRepository.checkAI(twt.id, false, view, v2 -> QbfTriggerButton.redraw(v2));
                     }
                 }
 
@@ -303,8 +369,7 @@ public class QbfTriggerButton {
             Logging.log(Lvl.Error, "Unable to get context in QbfTriggerButton! Refusing to draw");
             return;
         }
-        int mode = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        boolean isNight = mode == Configuration.UI_MODE_NIGHT_YES;
+        boolean isNight = Ui.isNight(ctx);
 
         if (!Settings.Prefs.Enable.get()) {
             v.setVisibility(View.GONE);
@@ -317,7 +382,7 @@ public class QbfTriggerButton {
             showOverlay2.setStroke(0, TwtColor.NONE);
 
             if (entry != null && entry.error != null && !entry.scanning) {
-                bg.setStroke(dp(ctx, 1.5f), TwtColor.SCAN_ERROR);
+                bg.setStroke(Ui.dp(ctx, 1.5f), TwtColor.SCAN_ERROR);
                 b.setTextColor(TwtColor.SCAN_ERROR);
                 b.showText("!");
             } else {
@@ -332,24 +397,20 @@ public class QbfTriggerButton {
         } else {
             QbfJson.TextScan res = entry.result;
 
-            int color = TwtColor.verdict_color(res.fraction_ai + TwtColor.ASSISTED_WEIGHT * res.fraction_ai_assisted);
-            String prefix = res.prediction_short.equals("Human") ? "H " : "AI";
-            float score = res.prediction_short.equals("AI") ? res.fraction_ai
-                    : res.prediction_short.equals("Mixed") ? res.fraction_ai_assisted : res.fraction_human;
+            int color = Verdict.color(res.fraction_ai, res.fraction_ai_assisted);
 
             bg.setColor(color);
             bg.setStroke(0, TwtColor.NONE);
             throbber.stop();
 
-            // night text is black by default, but the low end of the scale is too dark for
-            // it
-            b.setTextColor(isNight ? TwtColor.textOn(color) : TwtColor.TEXT_NIGHT);
-            b.showText(prefix + " " + String.valueOf(Math.round(100 * score)) + "%");
+            b.setTextColor(Verdict.textColor(color, isNight));
+            b.showText(Verdict.label(res.prediction_short, res.fraction_ai, res.fraction_ai_assisted,
+                    res.fraction_human));
 
             if (entry.overlayVisible) {
-                showOverlay1.setStroke(Math.round(dp(ctx, 2.25f * b.scale)),
+                showOverlay1.setStroke(Math.round(Ui.dp(ctx, 2.25f * b.scale)),
                         isNight ? TwtColor.BACKGROUND_NIGHT : TwtColor.BACKGROUND);
-                showOverlay2.setStroke(Math.round(dp(ctx, 1.125f * b.scale)), color);
+                showOverlay2.setStroke(Math.round(Ui.dp(ctx, 1.125f * b.scale)), color);
             } else {
                 showOverlay1.setStroke(0, TwtColor.NONE);
                 showOverlay2.setStroke(0, TwtColor.NONE);

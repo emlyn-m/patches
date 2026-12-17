@@ -187,7 +187,8 @@ public class QbfText {
         return "\"" + s.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r") + "\"";
     }
 
-    private static int colorFor(String label) {
+    // translucent highlight for a scan window, NONE for human
+    public static int colorFor(String label) {
         double p;
         if ("AI-Generated".equals(label))
             p = 1;

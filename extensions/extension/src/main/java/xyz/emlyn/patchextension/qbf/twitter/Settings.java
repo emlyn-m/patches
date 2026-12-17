@@ -18,7 +18,9 @@ public class Settings {
         public final static SettingsEntry<Boolean> Enable = SettingsEntry.Boolean(PREF_KEY, "enable", true);
         public final static SettingsEntry<Boolean> Autoscan = SettingsEntry.Boolean(PREF_KEY, "autoscan", false);
         public final static SettingsEntry<Integer> AutoscanLength = SettingsEntry.Int(PREF_KEY, "autoscan_length", 240);
-        public final static SettingsEntry<Boolean> AutoOverlay = SettingsEntry.Boolean(PREF_KEY, "auto_overlay", false);
+        public final static SettingsEntry<Boolean> AutoOverlay = SettingsEntry.Boolean(PREF_KEY, "auto_overlay", true);
+        // last choice for "Create public link?" in the scan sheet
+        public final static SettingsEntry<Boolean> PublicLink = SettingsEntry.Boolean(PREF_KEY, "public_link", false);
         // public final static SettingsEntry<Boolean> AutoscanImages =
         // SettingsEntry.Boolean(PREF_KEY, "autoscan_images", false);
         public final static SettingsEntry<String> ApiKey = SettingsEntry.String(PREF_KEY, "api_key", null);
@@ -87,7 +89,7 @@ public class Settings {
                 (enabled) -> revalidateVisibility.run());
 
         autoscanEntry = TwitterSettingsUI.entryBoolean(ctx, root, "Automatically scan posts",
-                null, Settings.Prefs.Autoscan, autoscan -> revalidateVisibility.run()).first;
+                null, Settings.Prefs.Autoscan, autoscan -> revalidateVisibility.run());
         Function<String, Result<Integer, String>> validNormAutoscanLength = (String lengthS) -> {
             try {
                 int length = Integer.parseInt(lengthS);
@@ -98,7 +100,7 @@ public class Settings {
         };
         autoscanLengthEntry = TwitterSettingsUI.entryText(ctx, root, "Minimum length",
                 "Scan posts ≥ this many characters", "240", InputType.TYPE_CLASS_NUMBER,
-                Settings.Prefs.AutoscanLength, validNormAutoscanLength).first;
+                Settings.Prefs.AutoscanLength, validNormAutoscanLength);
         Function<String, Result<String, String>> validNormApiKey = (String key) -> {
             if (key == null || key.isBlank()) {
                 return Result.Err("API key cannot be blank");
@@ -108,44 +110,51 @@ public class Settings {
         // autoscanImagesEntry = TwitterSettingsUI.entryBoolean(ctx, root,
         // "Automatically scan images", "UNIMPL",
         // Settings.Prefs.AutoscanImages, (_enabled) ->
-        // revalidateVisibility.run()).first;
+        // revalidateVisibility.run());
 
         autoOverlayEntry = TwitterSettingsUI.entryBoolean(ctx, root, "Automatically show overlay",
-                null, Prefs.AutoOverlay, (_enabled) -> revalidateVisibility.run()).first;
+                null, Prefs.AutoOverlay, (_enabled) -> revalidateVisibility.run());
 
         apiKeyEntry = TwitterSettingsUI.entryText(ctx, root, "API Key", "Sent as 'x-api-key'",
                 "sk-6963616e7462656c696576656974736e6f74616e6170696b657921",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD,
-                Settings.Prefs.ApiKey, validNormApiKey).first;
+                Settings.Prefs.ApiKey, validNormApiKey);
         defaultApiEntry = TwitterSettingsUI.entryBoolean(ctx, root, "Use default APIs",
                 Prefs.ApiUrlText.defaultValue(), // + "\n" + Prefs.ApiUrlImage.defaultValue(),
                 Settings.Prefs.DefaultApis, (useDefault) -> {
                     revalidateVisibility.run();
-                }).first;
+                });
         textApiEntry = TwitterSettingsUI.entryText(ctx, root, "Text API url", null,
                 Settings.Prefs.ApiUrlText.defaultValue(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI,
-                Settings.Prefs.ApiUrlText, QbfNet::validateNormalizeURL).first;
+                Settings.Prefs.ApiUrlText, QbfNet::validateNormalizeURL);
         // imgApiEntry = TwitterSettingsUI.entryText(ctx, root, "Image API url",
         // null, Settings.Prefs.ApiUrlImage.defaultValue(),
         // InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI,
-        // Settings.Prefs.ApiUrlImage, QbfNet::validateNormalizeURL).first;
+        // Settings.Prefs.ApiUrlImage, QbfNet::validateNormalizeURL);
 
         defaultModelsEntry = TwitterSettingsUI.entryBoolean(ctx, root,
                 "Use default models", "Always send 'default' as the model slug",
-                Settings.Prefs.DefaultModels, (useDefault) -> revalidateVisibility.run()).first;
+                Settings.Prefs.DefaultModels, (useDefault) -> revalidateVisibility.run());
         Function<String, Result<String, String>> validNormModel = (
                 String model) -> model.isBlank() ? Result.Err("Model slug cannot be blank") : Result.Ok(model);
         textModelEntry = TwitterSettingsUI.entryText(ctx, root, "Text Model", null,
-                Settings.Prefs.ModelText.defaultValue(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_CLASS_TEXT,
+                Settings.Prefs.ModelText.defaultValue(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_NORMAL,
                 Settings.Prefs.ModelText,
-                validNormModel).first;
+                validNormModel);
         // imgModelEntry = TwitterSettingsUI.entryText(ctx, root, "Image Model", null,
         // Settings.Prefs.ModelImage.defaultValue(),
-        // InputType.TYPE_CLASS_TEXT | InputType.TYPE_CLASS_TEXT,
+        // InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_NORMAL,
         // Settings.Prefs.ModelImage,
         // (String model) -> model.isBlank() ? Result.Err("Model slug cannot be blank")
-        // : Result.Ok(model)).first;
+        // : Result.Ok(model));
 
         revalidateVisibility.run();
+
+        ScanHistoryUI.drawEntry(ctx, root);
+    }
+
+    public static void drawPage(SettingsActivity ctx, LinearLayout root, String page) {
+        if (ScanHistoryUI.PAGE.equals(page))
+            ScanHistoryUI.drawPage(ctx, root);
     }
 }

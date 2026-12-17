@@ -1,4 +1,4 @@
-package xyz.emlyn.patchextension.qbf.api;
+package xyz.emlyn.patchextension.shared;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

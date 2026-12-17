@@ -1,25 +1,20 @@
 package xyz.emlyn.patchextension.qbf.ig;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Base64;
 import xyz.emlyn.patchextension.shared.logging.Logging;
 import xyz.emlyn.patchextension.shared.logging.Lvl;
-import xyz.emlyn.patchextension.qbf.api.Lru;
+import xyz.emlyn.patchextension.shared.Lru;
 import xyz.emlyn.patchextension.qbf.api.QbfJson;
 import xyz.emlyn.patchextension.qbf.api.QbfNet;
 import xyz.emlyn.patchextension.shared.Result;
+import xyz.emlyn.patchextension.shared.Threads;
 
 public class InstagramRepository {
     public static final int MAX_ENTRIES = 100;
     public static final int MAX_DRAWABLE_ENTRIES = 20;
 
-    private static final Handler main = new Handler(Looper.getMainLooper());
-    private static final ExecutorService executor = Executors.newFixedThreadPool(4);
 
     private static final Lru<String, Post> ids = new Lru<>(MAX_ENTRIES, null);
     // Post.imageKey -> post id
@@ -36,7 +31,7 @@ public class InstagramRepository {
     }
 
     static void redraw(String id) {
-        main.post(() -> {
+        Threads.main(() -> {
             QbfIconDrawable drawable;
             synchronized (InstagramRepository.class) {
                 drawable = drawables.get(id);
@@ -99,7 +94,7 @@ public class InstagramRepository {
         String apiKey = QbfSettings.Prefs.ApiKey.get();
         if (apiKey == null || apiKey.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get api key");
-            main.post(() -> IgQbfButton.showToast("No API key configured - update it in your app settings."));
+            Threads.main(() -> IgQbfButton.showToast("No API key configured - update it in your app settings."));
             return;
         }
 
@@ -107,7 +102,7 @@ public class InstagramRepository {
                 : QbfSettings.Prefs.ApiUrlImage.get();
         if (apiUrl == null || apiUrl.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get image API url.");
-            main.post(() -> IgQbfButton.showToast("No image API configured - update it in your app settings."));
+            Threads.main(() -> IgQbfButton.showToast("No image API configured - update it in your app settings."));
             return;
         }
 
@@ -115,7 +110,7 @@ public class InstagramRepository {
                 : QbfSettings.Prefs.ModelImage.get();
         if (model == null || model.length() == 0) {
             Logging.log(Lvl.Error, "Failed to get image model.");
-            main.post(() -> IgQbfButton.showToast("No Image model configured - update it in your app settings."));
+            Threads.main(() -> IgQbfButton.showToast("No Image model configured - update it in your app settings."));
             return;
         }
 
@@ -138,7 +133,7 @@ public class InstagramRepository {
         entry.errors.remove(scanPage);
         redraw(scanId);
 
-        executor.execute(() -> {
+        Threads.bg(() -> {
             QbfJson.ImageScan scan = null;
             String error = null;
             try {
@@ -146,12 +141,12 @@ public class InstagramRepository {
                 if (image == null) {
                     Logging.log(Lvl.Warning, "Timed out waiting for page " + scanPage + " of post " + scanId);
                     error = "Image hasn't finished loading.";
-                    main.post(() -> IgQbfButton.showToast("Image hasn't finished loading."));
+                    Threads.main(() -> IgQbfButton.showToast("Image hasn't finished loading."));
                 } else if (!sameAspect(image.width, image.height, urlWidth, urlHeight)) {
                     Logging.log(Lvl.Error, "Cached image " + image.width + "x" + image.height + " doesn't match url "
                             + urlWidth + "x" + urlHeight + ", not scanning");
                     error = "Unable to read post image.";
-                    main.post(() -> IgQbfButton.showToast("Unable to read post image."));
+                    Threads.main(() -> IgQbfButton.showToast("Unable to read post image."));
                 } else {
                     Logging.log(Lvl.Debug, "Scanning post " + scanId + " page " + scanPage + ": " + image.width + "x"
                             + image.height + " " + image.mimeType + ", " + image.bytes.length + "B");
@@ -162,13 +157,13 @@ public class InstagramRepository {
                         Logging.log(Lvl.Error, "Error in image scan: " + scanResult.err());
                         error = scanResult.err();
                         String errPost = error;
-                        main.post(() -> IgQbfButton.showToast(errPost));
+                        Threads.main(() -> IgQbfButton.showToast(errPost));
                     }
                 }
             } catch (Throwable t) {
                 Logging.log(Lvl.Error, "Image scan threw: " + t);
                 error = String.valueOf(t);
-                main.post(() -> IgQbfButton.showToast("An unknown error occured while scanning."));
+                Threads.main(() -> IgQbfButton.showToast("An unknown error occured while scanning."));
             }
 
             synchronized (InstagramRepository.class) {

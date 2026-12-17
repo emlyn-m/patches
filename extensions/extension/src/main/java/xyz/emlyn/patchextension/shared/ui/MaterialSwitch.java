@@ -26,7 +26,7 @@ public class MaterialSwitch extends View implements Checkable {
     public MaterialSwitch(Activity ctx, String trackOnId, String trackOffId, String thumbOnId,
             String thumbOffId, String themeOverlay) {
         super(ctx);
-        density = ctx.getResources().getDisplayMetrics().density;
+        density = Ui.density(ctx);
         Resources.Theme theme = ctx.getTheme();
         if (themeOverlay != null) {
             theme = ctx.getResources().newTheme();
