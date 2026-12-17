@@ -65,7 +65,8 @@ public class QbfTriggerButton {
 
     // main thread only
     public static void showToast(String msg) {
-        // autoscans can fail once per tweet while scrolling; don't queue a pile of identical toasts
+        // autoscans can fail once per tweet while scrolling; don't queue a pile of
+        // identical toasts
         long now = SystemClock.uptimeMillis();
         if (msg == null || (msg.equals(lastToast) && now - lastToastAt < TOAST_DEDUP_MS))
             return;
@@ -324,7 +325,8 @@ public class QbfTriggerButton {
                     }
                 });
 
-                // don't autoscan posts already scanned or failed; update() reruns on every recompose
+                // don't autoscan posts already scanned or failed; update() reruns on every
+                // recompose
                 Tweet registered = TwitterRepository.entry(twt.id);
                 boolean done = registered != null && (registered.error != null || registered.result != null);
                 if (Settings.Prefs.Autoscan.get() && !done) {

@@ -89,7 +89,8 @@ public final class DateSpec {
             return day(c);
         }
 
-        // only letters from here on are fuzzy-matched; require a few so "m" etc. don't guess
+        // only letters from here on are fuzzy-matched; require a few so "m" etc. don't
+        // guess
         int wd = nameIndex(v, WEEKDAYS);
         if (wd >= 0) {
             int back = (c.get(Calendar.DAY_OF_WEEK) - (wd + 1) + 7) % 7;
@@ -134,7 +135,8 @@ public final class DateSpec {
         return true;
     }
 
-    // accepts any unambiguous prefix of 3+ letters, or a whole name with a small typo
+    // accepts any unambiguous prefix of 3+ letters, or a whole name with a small
+    // typo
     private static int nameIndex(String v, String[] names) {
         if (v.length() < 3 || !v.chars().allMatch(Character::isLetter))
             return -1;

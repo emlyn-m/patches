@@ -138,7 +138,8 @@ public class Settings {
         Function<String, Result<String, String>> validNormModel = (
                 String model) -> model.isBlank() ? Result.Err("Model slug cannot be blank") : Result.Ok(model);
         textModelEntry = TwitterSettingsUI.entryText(ctx, root, "Text Model", null,
-                Settings.Prefs.ModelText.defaultValue(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_NORMAL,
+                Settings.Prefs.ModelText.defaultValue(),
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_NORMAL,
                 Settings.Prefs.ModelText,
                 validNormModel);
         // imgModelEntry = TwitterSettingsUI.entryText(ctx, root, "Image Model", null,

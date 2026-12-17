@@ -54,7 +54,7 @@ internal fun BytecodePatchContext.setDefaultSettings() {
             sget-object v$tmpA, $QBF_SETTINGS_PREFS->AutoOverlay:$SETTINGS_ENTRY
             sget-object v$tmpB, Ljava/lang/Boolean;->${if (autoOverlay.value!!) "TRUE" else "FALSE"}:Ljava/lang/Boolean;
             invoke-virtual {v$tmpA, v$tmpB}, $SETTINGS_ENTRY->setDefault(Ljava/lang/Object;)V
-    
+
             ${
                 if (imgApi.value != null) """
                 sget-object v$tmpA, $QBF_SETTINGS_PREFS->ApiUrlImage:$SETTINGS_ENTRY

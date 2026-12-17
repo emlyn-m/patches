@@ -24,7 +24,8 @@ public class Color {
             { 1.00, 0.68, 0.190, 398 }, // ember
     };
 
-    // lightness floor for marks drawn straight onto a dark ui (the slate end vanishes on black)
+    // lightness floor for marks drawn straight onto a dark ui (the slate end
+    // vanishes on black)
     private static final double ON_DARK_MIN_L = 0.6;
 
     public static final int AI_AI = verdict_color(1);

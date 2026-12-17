@@ -15,7 +15,6 @@ public class InstagramRepository {
     public static final int MAX_ENTRIES = 100;
     public static final int MAX_DRAWABLE_ENTRIES = 20;
 
-
     private static final Lru<String, Post> ids = new Lru<>(MAX_ENTRIES, null);
     // Post.imageKey -> post id
     private static final Lru<String, String> images = new Lru<>(MAX_ENTRIES * 100, null);
@@ -194,7 +193,8 @@ public class InstagramRepository {
         int page = IgCarousel.currentPage(id);
         if (entry == null || !entry.results.containsKey(page)) {
             // entry/result evicted since the click listener checked it - scan instead
-            Logging.log(Lvl.Warning, "No result for post " + id + " (page " + page + ") when toggling overlay, scanning instead.");
+            Logging.log(Lvl.Warning,
+                    "No result for post " + id + " (page " + page + ") when toggling overlay, scanning instead.");
             checkAI(id);
             return;
         }

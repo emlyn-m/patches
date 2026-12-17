@@ -19,7 +19,8 @@ class Tuple {
     }
 }
 
-// colour-space maths: oklch -> srgb (gamut mapped by chroma reduction), wcag contrast
+// colour-space maths: oklch -> srgb (gamut mapped by chroma reduction), wcag
+// contrast
 public final class ColorMath {
     private ColorMath() {
     }

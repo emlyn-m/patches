@@ -129,7 +129,8 @@ public final class ScanHistory {
                 scan.fraction_ai, scan.fraction_ai_assisted, scan.fraction_human, scan.dashboard_link, windows);
 
         List<Entry> list = load();
-        // a post can be rescanned after its cached result is evicted; keep only the latest
+        // a post can be rescanned after its cached result is evicted; keep only the
+        // latest
         removeById(list, tweetId);
         list.add(0, entry);
         while (list.size() > MAX_ENTRIES)
