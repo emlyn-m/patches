@@ -1,3 +1,13 @@
+## [1.0.0-dev.9](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-18)
+
+### Bug Fixes
+
+* **nofyp:** fix link opening ([f226f88](https://github.com/emlyn-m/patches/commit/f226f88fd6b70ee65f93f9ab7ae636374c27e8d6))
+
+### New Features
+
+* **twt.qbf:** scan history, qbf action sheet, shared bottom sheet ([ec7a797](https://github.com/emlyn-m/patches/commit/ec7a79763dc088c5f2a4c0f96367c4bcc8132cac))
+
 ## [1.0.0-dev.8](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-14)
 
 ### Bug Fixes
