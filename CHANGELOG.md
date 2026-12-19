@@ -1,3 +1,22 @@
+## [1.1.0-dev.1](https://github.com/emlyn-m/patches/compare/v1.0.0...v1.1.0-dev.1) (2026-12-19)
+
+### Bug Fixes
+
+* correct bug in text display mapping ([1898f68](https://github.com/emlyn-m/patches/commit/1898f685d4ed5b3e0b8661670a95ead5bb446feb))
+* **nofyp:** fix link opening ([f226f88](https://github.com/emlyn-m/patches/commit/f226f88fd6b70ee65f93f9ab7ae636374c27e8d6))
+* **qbf:** hide instagram api key when unfocused ([28cc42d](https://github.com/emlyn-m/patches/commit/28cc42d8f462283eadc26f00ccd74a3a620e9eb9))
+* **qbf:** keep custom font on password fields after focus change ([6a90277](https://github.com/emlyn-m/patches/commit/6a90277d0c82825ee0afc44c3173842e2a2d07be))
+* **qbf:** nicer error messages ([c3d660e](https://github.com/emlyn-m/patches/commit/c3d660e72f85b6c86e65812908e013626e759bce))
+
+### New Features
+
+* disable additional grok triggers ([6e812a3](https://github.com/emlyn-m/patches/commit/6e812a35b5772d96eca912b627c2b4ce9dba554c))
+* hide ads ([62a7bd1](https://github.com/emlyn-m/patches/commit/62a7bd1db93542fbacc06bf1c3f5f80839d3c0d1))
+* more consistency in patch naming ([3d58e31](https://github.com/emlyn-m/patches/commit/3d58e31a798b9156b21b72b0370e19a6360017f5))
+* **qbf:** add ai detection for instagram, twitter ([8cbd0d1](https://github.com/emlyn-m/patches/commit/8cbd0d1570b26b0bc518788a8261837af64c624d))
+* **qbf:** improved colormaps ([3dfc701](https://github.com/emlyn-m/patches/commit/3dfc701e41f91d59907aac9e2a3e3d767c9bc958))
+* **twt.qbf:** scan history, qbf action sheet, shared bottom sheet ([ec7a797](https://github.com/emlyn-m/patches/commit/ec7a79763dc088c5f2a4c0f96367c4bcc8132cac))
+
 ## [1.0.0-dev.9](https://github.com/emlyn-m/patches/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-18)
 
 ### Bug Fixes
