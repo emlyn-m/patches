@@ -1,5 +1,9 @@
 package xyz.emlyn.patchextension.qbf.twitter;
 
+import java.util.Arrays;
+import java.util.List;
+
+import xyz.emlyn.patchextension.qbf.api.QbfJson;
 import xyz.emlyn.patchextension.shared.ui.ColorMath;
 
 final class Verdict {
@@ -26,6 +30,22 @@ final class Verdict {
 
     static int color(float ai, float assisted) {
         return TwtColor.verdict_color(ai + TwtColor.ASSISTED_WEIGHT * assisted);
+    }
+
+    private static final List<String> CONFIDENCE = Arrays.asList("Low", "Medium", "High");
+
+    // weighted by char span, matching fraction_* derivation
+    // percentage iff `calibrated_confidence` (undocumented) present
+    static String confidence(List<QbfJson.TextScan.Window> windows) {
+        float rank = 0, score = 0, total = 0;
+        for (QbfJson.TextScan.Window w : windows) {
+            int len = w.end_index - w.start_index;
+            rank += len * CONFIDENCE.indexOf(w.confidence);
+            score += len * w.calibrated_confidence;
+            total += len;
+        }
+        String label = CONFIDENCE.get(Math.round(rank / total));
+        return Float.isNaN(score) ? label : label + " (" + Math.round(100 * score / total) + "%)";
     }
 
     static int textColor(int bg, boolean night) {

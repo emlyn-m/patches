@@ -264,12 +264,11 @@ public class QbfTriggerButton {
                         }
                         TwtBottomSheet sheet = new TwtBottomSheet(activity);
                         if (entry == null || entry.result == null) {
-                            /// todo: need icons
                             sheet
                                     .toggle("ic_vector_browser_globe", "Create public link?", "public-link",
                                             Settings.Prefs.PublicLink.get())
                                     .divider()
-                                    .option((String) null, "Scan now", (BottomSheet bottomSheet) -> {
+                                    .option("qbf_lens", "Scan now", (BottomSheet bottomSheet) -> {
                                         boolean publicLink = bottomSheet.get("public-link", false);
                                         Settings.Prefs.PublicLink.put(publicLink);
                                         TwitterRepository.checkAI(twt.id, publicLink, v,
@@ -287,26 +286,29 @@ public class QbfTriggerButton {
                             verdictSpan.setSpan(new ForegroundColorSpan(verdictColor), 0, verdictRaw.length(),
                                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-                            /// todo: need icons
                             sheet
-                                    .text("", "Model used", entry.result.version)
-                                    .text("", "Scan result", verdictSpan);
+                                    .text("qbf_lens", "Scan result", verdictSpan)
+                                    .text("ic_vector_bot", "Model used", entry.result.version)
+                                    .text("ic_vector_information_circle", "Confidence",
+                                            Verdict.confidence(entry.result.windows));
 
                             if (entry.result.dashboard_link != null && !entry.result.dashboard_link.isEmpty())
-                                sheet.option("", "Dashboard link", entry.result.dashboard_link, (BottomSheet _s) -> {
-                                    try {
-                                        ClipboardManager cm = (ClipboardManager) context()
-                                                .getSystemService(Context.CLIPBOARD_SERVICE);
-                                        cm.setPrimaryClip(
-                                                ClipData.newPlainText("Scan link", entry.result.dashboard_link));
-                                        QbfTriggerButton.showToast("Copied scan link");
-                                    } catch (Exception e) {
-                                        Logging.log(Lvl.Error, "Failed to copy link -- " + e);
-                                        QbfTriggerButton.showToast("Failed to copy link");
-                                    }
-                                });
+                                sheet.option("ic_vector_link", "Dashboard link", entry.result.dashboard_link,
+                                        (BottomSheet _s) -> {
+                                            try {
+                                                ClipboardManager cm = (ClipboardManager) context()
+                                                        .getSystemService(Context.CLIPBOARD_SERVICE);
+                                                cm.setPrimaryClip(
+                                                        ClipData.newPlainText("Scan link",
+                                                                entry.result.dashboard_link));
+                                                QbfTriggerButton.showToast("Copied scan link");
+                                            } catch (Exception e) {
+                                                Logging.log(Lvl.Error, "Failed to copy link -- " + e);
+                                                QbfTriggerButton.showToast("Failed to copy link");
+                                            }
+                                        });
                             else
-                                sheet.option("", "Re-scan for shareable link", () -> {
+                                sheet.option("ic_vector_reload", "Re-scan for shareable link", () -> {
                                     QbfTriggerButton.showToast("Re-scanning for shareable link...");
                                     TwitterRepository.checkAI(twt.id, true, v,
                                             v2 -> QbfTriggerButton.redraw(v2));
@@ -314,7 +316,8 @@ public class QbfTriggerButton {
 
                             sheet
                                     .divider()
-                                    .option("", entry.overlayVisible ? "Hide overlay" : "Show overlay",
+                                    .option(entry.overlayVisible ? "ic_vector_eye_off" : "ic_vector_eye",
+                                            entry.overlayVisible ? "Hide overlay" : "Show overlay",
                                             () -> TwitterRepository.toggleOverlay(twt.id, v,
                                                     v2 -> QbfTriggerButton.redraw(v2)));
                         }
@@ -325,8 +328,8 @@ public class QbfTriggerButton {
                     }
                 });
 
-                // don't autoscan posts already scanned or failed; update() reruns on every
-                // recompose
+                // don't autoscan posts already scanned or
+                // failed; update() reruns on every recompose
                 Tweet registered = TwitterRepository.entry(twt.id);
                 boolean done = registered != null && (registered.error != null || registered.result != null);
                 if (Settings.Prefs.Autoscan.get() && !done) {

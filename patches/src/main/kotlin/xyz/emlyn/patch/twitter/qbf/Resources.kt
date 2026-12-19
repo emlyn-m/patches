@@ -7,7 +7,12 @@ import app.morphe.util.ResourceGroup
 val qbfResourcesPatch = resourcePatch {
     execute {
         copyResources(
-            "qbf", ResourceGroup("drawable", "qbf_icon.xml"),
+            "qbf",
+            ResourceGroup(
+                "drawable",
+                "qbf_icon.xml",
+                "qbf_lens.xml"
+            )
         )
     }
 }

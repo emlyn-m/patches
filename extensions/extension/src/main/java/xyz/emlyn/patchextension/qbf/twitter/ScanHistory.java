@@ -29,11 +29,30 @@ public final class ScanHistory {
         public final int start;
         public final int end;
         public final String label;
+        public final String confidence;
+        // NaN when the api omits it
+        public final float calibratedConfidence;
 
-        Window(int start, int end, String label) {
+        Window(int start, int end, String label, String confidence, float calibratedConfidence) {
             this.start = start;
             this.end = end;
             this.label = label;
+            this.confidence = confidence;
+            this.calibratedConfidence = calibratedConfidence;
+        }
+
+        JSONObject toJson() throws JSONException {
+            JSONObject o = new JSONObject().put("start", start).put("end", end).put("label", label)
+                    .put("confidence", confidence);
+            if (!Float.isNaN(calibratedConfidence))
+                o.put("calibrated_confidence", calibratedConfidence);
+            return o;
+        }
+
+        static Window fromJson(JSONObject w) throws JSONException {
+            return new Window(w.getInt("start"), w.getInt("end"), w.optString("label"),
+                    w.getString("confidence"),
+                    (float) w.optDouble("calibrated_confidence", Double.NaN));
         }
     }
 
@@ -70,7 +89,7 @@ public final class ScanHistory {
         JSONObject toJson() throws JSONException {
             JSONArray ws = new JSONArray();
             for (Window w : windows)
-                ws.put(new JSONObject().put("start", w.start).put("end", w.end).put("label", w.label));
+                ws.put(w.toJson());
             return new JSONObject()
                     .put("tweet_id", tweetId)
                     .put("scanned_at", scannedAt)
@@ -88,8 +107,7 @@ public final class ScanHistory {
             JSONArray ws = o.optJSONArray("windows");
             if (ws != null) {
                 for (int i = 0; i < ws.length(); i++) {
-                    JSONObject w = ws.getJSONObject(i);
-                    windows.add(new Window(w.getInt("start"), w.getInt("end"), w.optString("label")));
+                    windows.add(Window.fromJson(ws.getJSONObject(i)));
                 }
             }
             return new Entry(
@@ -123,7 +141,8 @@ public final class ScanHistory {
         List<Window> windows = new ArrayList<>();
         if (scan.windows != null) {
             for (QbfJson.TextScan.Window w : scan.windows)
-                windows.add(new Window(w.start_index, w.end_index, w.label));
+                windows.add(new Window(w.start_index, w.end_index, w.label, w.confidence,
+                        w.calibrated_confidence));
         }
         Entry entry = new Entry(tweetId, System.currentTimeMillis(), text, scan.prediction_short,
                 scan.fraction_ai, scan.fraction_ai_assisted, scan.fraction_human, scan.dashboard_link, windows);

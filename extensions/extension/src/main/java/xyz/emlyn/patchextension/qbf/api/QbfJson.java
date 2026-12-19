@@ -131,7 +131,10 @@ public class QbfJson {
             public String text;
             public String label;
             public float ai_assistance_score;
+            // `Low`, `Medium`, `High`
             public String confidence;
+            // undocumented (seen on 4.1), NaN when absent
+            public float calibrated_confidence;
             public int start_index;
             public int end_index;
             public int word_count;
@@ -145,6 +148,7 @@ public class QbfJson {
                 w.label = str(o, "label");
                 w.ai_assistance_score = flt(o, "ai_assistance_score");
                 w.confidence = str(o, "confidence");
+                w.calibrated_confidence = (float) o.optDouble("calibrated_confidence", Double.NaN);
                 w.start_index = o.optInt("start_index");
                 w.end_index = o.optInt("end_index");
                 w.word_count = o.optInt("word_count");
