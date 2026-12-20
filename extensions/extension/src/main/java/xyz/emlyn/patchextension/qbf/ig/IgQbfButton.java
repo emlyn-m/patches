@@ -6,10 +6,17 @@ import xyz.emlyn.patchextension.qbf.api.QbfJson;
 import xyz.emlyn.patchextension.qbf.ui.Color;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -20,6 +27,7 @@ import java.util.Map;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
 import xyz.emlyn.patchextension.shared.Threads;
+import xyz.emlyn.patchextension.shared.ui.BottomSheet;
 import xyz.emlyn.patchextension.shared.ui.Ui;
 
 @SuppressWarnings("unused")
@@ -131,6 +139,77 @@ public class IgQbfButton {
         return null;
     }
 
+    static String verdictLabel(QbfJson.ImageScan result) {
+        String pct = Math.round(100 * Math.max(0f, Math.min(1f, result.ai_likelihood))) + "% AI";
+        return result.prediction == null || result.prediction.isEmpty() ? pct : result.prediction + " · " + pct;
+    }
+
+    static void copyLink(Activity activity, String link) {
+        try {
+            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("Scan link", link));
+            showToast("Copied scan link");
+        } catch (Exception e) {
+            Logging.log(Lvl.Error, "Failed to copy link -- " + e);
+            showToast("Failed to copy link");
+        }
+    }
+
+    private static void showSheet(Activity activity, String postId) {
+        Post entry = InstagramRepository.entry(postId);
+        QbfJson.ImageScan result = InstagramRepository.currentResult(postId);
+        boolean night = Ui.isNight(activity);
+        IgBottomSheet sheet = new IgBottomSheet(activity);
+
+        if (entry == null || result == null) {
+            sheet
+                    .toggle("globe_outline_28", "Create public link?", "public-link",
+                            QbfSettings.Prefs.PublicLink.get())
+                    .divider()
+                    .option("ic_lens_instagram", "Scan now", (BottomSheet s) -> {
+                        boolean publicLink = s.get("public-link", false);
+                        QbfSettings.Prefs.PublicLink.put(publicLink);
+                        InstagramRepository.checkAI(postId, publicLink);
+                    });
+        } else {
+            if (QbfIconDrawable.isC2pa(result)) {
+                sheet.text("hatch_details_credentials", c2paMessage(result), null);
+            } else {
+                String verdictRaw = verdictLabel(result);
+                Spannable verdict = new SpannableString(verdictRaw);
+                verdict.setSpan(new StyleSpan(Typeface.BOLD), 0, verdictRaw.length(),
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                verdict.setSpan(new ForegroundColorSpan(QbfIconDrawable.verdictColor(result, night)), 0,
+                        verdictRaw.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sheet.text("ic_lens_instagram", "Scan result", verdict);
+                if (result.confidence != null && !result.confidence.isEmpty())
+                    sheet.text("instagram_info_pano_outline_24", "Confidence", result.confidence);
+            }
+            if (result.version != null && !result.version.isEmpty())
+                sheet.text("hatch_card_robot_head_outline_32", "Model used", result.version);
+
+            if (result.dashboard_link != null && !result.dashboard_link.isEmpty())
+                sheet.option("instagram_link_pano_outline_24", "Dashboard link", result.dashboard_link,
+                        (BottomSheet _s) -> copyLink(activity, result.dashboard_link));
+            else
+                sheet.option("instagram_arrow_cw_pano_outline_24", "Re-scan for shareable link", () -> {
+                    showToast("Re-scanning for shareable link...");
+                    InstagramRepository.checkAI(postId, true);
+                });
+
+            sheet.divider();
+            if (result.heatmap != null && result.heatmap.grid != null) {
+                boolean visible = entry.overlayVisible;
+                sheet.option(visible ? "instagram_eye_off_pano_outline_24" : "instagram_eye_pano_outline_24",
+                        visible ? "Hide overlay" : "Show overlay",
+                        () -> InstagramRepository.toggleOverlay(postId));
+            } else {
+                sheet.text("instagram_eye_off_pano_outline_24", "No detection heatmap was returned", null);
+            }
+        }
+        sheet.show();
+    }
+
     public static Function1<Object, Object> onClick(Object uiState) {
         if (QbfSettings.Prefs.Enable.get()) {
             return event -> {
@@ -141,17 +220,19 @@ public class IgQbfButton {
                         showToast("Video scanning is not supported (yet)");
                         return Unit.INSTANCE;
                     }
-                    boolean hasResult = InstagramRepository.registerData(post);
-                    if (hasResult) {
-                        QbfJson.ImageScan result = InstagramRepository.currentResult(post.id);
-                        if (result != null && QbfIconDrawable.isC2pa(result))
-                            showToast(c2paMessage(result), Toast.LENGTH_LONG);
-                        else
-                            InstagramRepository.toggleOverlay(post.id);
+                    InstagramRepository.registerData(post);
+                    Post entry = InstagramRepository.entry(post.id);
+                    if (entry != null && entry.scanning) {
+                        showToast("Scan in progress");
                         return Unit.INSTANCE;
                     }
 
-                    InstagramRepository.checkAI(post.id);
+                    Activity activity = activity(event);
+                    if (activity == null) {
+                        Logging.log(Lvl.Error, "qbf.ig button tapped with no activity, ignoring");
+                        return Unit.INSTANCE;
+                    }
+                    showSheet(activity, post.id);
                 } catch (Throwable t) {
                     Logging.log(Lvl.Error, "Error inside IgQbfButton onClick: " + t);
                 }

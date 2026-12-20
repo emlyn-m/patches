@@ -37,6 +37,14 @@ object MediaCaptionFingerprint : Fingerprint(
     filters = listOf(string("caption")),
 )
 
+// shortcode, the `/p/<code>/` in post links
+object MediaCodeFingerprint : Fingerprint(
+    definingClass = MEDIA_CLASS,
+    returnType = "Ljava/lang/String;",
+    parameters = listOf(),
+    filters = listOf(string("code")),
+)
+
 object MediaImageInfoFingerprint : Fingerprint(
     definingClass = MEDIA_CLASS,
     returnType = IMAGE_INFO_CLASS,

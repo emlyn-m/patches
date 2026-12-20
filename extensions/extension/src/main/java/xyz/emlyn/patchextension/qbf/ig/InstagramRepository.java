@@ -77,7 +77,7 @@ public class InstagramRepository {
         return postId == null ? null : ids.get(postId);
     }
 
-    public static synchronized void checkAI(String id) {
+    public static synchronized void checkAI(String id, boolean publicLink) {
         Post entry = ids.get(id);
         if (entry == null) {
             Logging.log(Lvl.Error, "No data loaded for post " + id);
@@ -113,13 +113,12 @@ public class InstagramRepository {
             return;
         }
 
-        if (entry.results.containsKey(scanPage)) {
-            Logging.log(Lvl.Warning,
-                    "Already have result for post " + entry.id + " (page " + scanPage + "), refusing to re-scan.");
-            return;
-        }
+        // rescans keep the old result if they fail
+        boolean rescan = entry.results.containsKey(scanPage);
 
         String scanId = entry.id;
+        String scanCode = entry.code;
+        String scanCaption = entry.caption;
         Object imageUrl = IgOverlay.imageUrlFor(scanId, scanPage);
         if (imageUrl == null) {
             Logging.log(Lvl.Error, "No view showing page " + scanPage + " of post " + scanId);
@@ -134,6 +133,7 @@ public class InstagramRepository {
 
         Threads.bg(() -> {
             QbfJson.ImageScan scan = null;
+            String thumbnail = null;
             String error = null;
             try {
                 CachedImage image = CachedImage.awaitFull(imageUrl);
@@ -150,8 +150,11 @@ public class InstagramRepository {
                     Logging.log(Lvl.Debug, "Scanning post " + scanId + " page " + scanPage + ": " + image.width + "x"
                             + image.height + " " + image.mimeType + ", " + image.bytes.length + "B");
                     String payload = Base64.encodeToString(image.bytes, Base64.NO_WRAP);
-                    Result<QbfJson.ImageScan, String> scanResult = QbfNet.checkImage(apiKey, apiUrl, model, payload);
+                    Result<QbfJson.ImageScan, String> scanResult = QbfNet.checkImage(apiKey, apiUrl, model, payload,
+                            publicLink);
                     scan = scanResult.unwrapOr(null);
+                    if (scan != null)
+                        thumbnail = image.thumbnailDataUrl(ScanHistory.THUMBNAIL_PX);
                     if (scan == null) {
                         Logging.log(Lvl.Error, "Error in image scan: " + scanResult.err());
                         error = scanResult.err();
@@ -170,13 +173,16 @@ public class InstagramRepository {
                 if (updateEntry != null) {
                     if (scan != null)
                         updateEntry.results.put(scanPage, scan);
-                    else
+                    else if (!rescan)
                         updateEntry.errors.put(scanPage, error);
                     updateEntry.scanning = false;
                 } else {
                     Logging.log(Lvl.Warning, "Discarding result for post " + scanId + ", evicted");
                 }
             }
+
+            if (scan != null)
+                ScanHistory.record(scanId, scanCode, scanPage, scanCaption, scan, thumbnail);
 
             redraw(scanId);
         });
@@ -195,7 +201,7 @@ public class InstagramRepository {
             // entry/result evicted since the click listener checked it - scan instead
             Logging.log(Lvl.Warning,
                     "No result for post " + id + " (page " + page + ") when toggling overlay, scanning instead.");
-            checkAI(id);
+            checkAI(id, QbfSettings.Prefs.PublicLink.get());
             return;
         }
         QbfJson.ImageScan result = entry.results.get(page);

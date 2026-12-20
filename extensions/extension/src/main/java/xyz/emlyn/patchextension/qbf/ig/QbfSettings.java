@@ -18,7 +18,9 @@ public class QbfSettings {
         // public final static SettingsEntry<Boolean> Autoscan =
         // SettingsEntry.Boolean(PREF_KEY, "autoscan", true);
         public final static SettingsEntry<String> ApiKey = SettingsEntry.String(PREF_KEY, "api_key", null);
-        public final static SettingsEntry<Boolean> AutoOverlay = SettingsEntry.Boolean(PREF_KEY, "auto_overlay", false);
+        // Whether to create public links -- autoupdate each scan
+        public final static SettingsEntry<Boolean> PublicLink = SettingsEntry.Boolean(PREF_KEY, "public_link", false);
+        public final static SettingsEntry<Boolean> AutoOverlay = SettingsEntry.Boolean(PREF_KEY, "auto_overlay", true);
         public final static SettingsEntry<Boolean> DefaultApis = SettingsEntry.Boolean(PREF_KEY, "default_apis", true);
         // effectively disable text scanning
         public final static SettingsEntry<String> ApiUrlText = SettingsEntry.String(PREF_KEY, "api_url_text", null);
@@ -108,5 +110,12 @@ public class QbfSettings {
                 validNormModel).first;
 
         revalidateVisibility();
+
+        ScanHistoryUI.drawEntry(ctx, root);
+    }
+
+    public static void drawPage(SettingsActivity ctx, LinearLayout root, String page) {
+        if (ScanHistoryUI.PAGE.equals(page))
+            ScanHistoryUI.drawPage(ctx, root);
     }
 }

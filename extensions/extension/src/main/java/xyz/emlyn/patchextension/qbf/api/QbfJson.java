@@ -72,17 +72,20 @@ public class QbfJson {
     public static class ImageRequest implements ToJson {
         public String image_b64;
         public String model;
+        public boolean public_dashboard_link;
 
-        public ImageRequest(String image_b64, String model) {
+        public ImageRequest(String image_b64, String model, boolean public_dashboard_link) {
             this.image_b64 = image_b64;
             this.model = model;
+            this.public_dashboard_link = public_dashboard_link;
         }
 
         @Override
         public JSONObject toJson() throws JSONException {
             return new JSONObject()
                     .put("image_b64", image_b64)
-                    .put("model", model);
+                    .put("model", model)
+                    .put("public_dashboard_link", public_dashboard_link);
         }
     }
 
@@ -190,6 +193,7 @@ public class QbfJson {
         // `model`, `c2pa`
         public String detection_source;
         public String version;
+        public String dashboard_link;
         public Heatmap heatmap;
         // disregard metadata for now.
         // 256px max data URL
@@ -228,6 +232,7 @@ public class QbfJson {
             r.confidence = str(o, "confidence");
             r.detection_source = str(o, "detection_source");
             r.version = str(o, "version");
+            r.dashboard_link = str(o, "dashboard_link");
             r.thumbnail = str(o, "thumbnail");
 
             JSONObject heatmap = o.optJSONObject("heatmap");

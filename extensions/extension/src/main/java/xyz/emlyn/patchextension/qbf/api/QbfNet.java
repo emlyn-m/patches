@@ -146,8 +146,9 @@ public class QbfNet {
     }
 
     public static Result<QbfJson.ImageScan, String> checkImage(String apiKey, String endpoint, String model,
-            String imageB64) {
-        return QbfNet.scan(apiKey, endpoint + "/v1/tasks", new QbfJson.ImageRequest(imageB64, model),
+            String imageB64, boolean publicDashboardLink) {
+        return QbfNet.scan(apiKey, endpoint + "/v1/tasks",
+                new QbfJson.ImageRequest(imageB64, model, publicDashboardLink),
                 QbfJson.ImageScan::fromJson);
     }
 

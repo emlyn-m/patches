@@ -2,6 +2,7 @@ package xyz.emlyn.patchextension.qbf.ig;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import android.app.ActionBar;
 import android.content.Context;
@@ -23,18 +24,21 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
 import xyz.emlyn.patchextension.settings.SettingsActivity;
 import xyz.emlyn.patchextension.settings.SettingsEntry;
 import xyz.emlyn.patchextension.shared.Result;
+import xyz.emlyn.patchextension.shared.logging.Logging;
+import xyz.emlyn.patchextension.shared.logging.Lvl;
 import xyz.emlyn.patchextension.shared.ui.MaterialSwitch;
 
 public class InstagramSettingsUI {
-    private static final String FONT = "IGUIBetav9_Regular";
-    private static final String FONT_SEMIBOLD = "IGUIBetav9_SemiBold";
-    private static final String FONT_BOLD = "IGUIBetav9_Bold";
+    static final String FONT = "IGUIBetav9_Regular";
+    static final String FONT_SEMIBOLD = "IGUIBetav9_SemiBold";
+    static final String FONT_BOLD = "IGUIBetav9_Bold";
 
     public static final int IG_BACKGROUND = 0xffffffff;
     public static final int IG_BACKGROUND_NIGHT = 0xff0c1014;
@@ -42,12 +46,12 @@ public class InstagramSettingsUI {
     public static final int IG_TEXT_NIGHT = 0xfff8f9f9;
     public static final int IG_TEXT_SECONDARY = 0xff686f78;
     public static final int IG_TEXT_SECONDARY_NIGHT = 0xffa2a9b4;
-    public static final int IG_HINT = 0xffa2aab4;
-    public static final int IG_HINT_NIGHT = 0xff5e646d;
     public static final int IG_ERR = 0xffe4010d;
     public static final int IG_ERR_NIGHT = 0xfffe7180;
+    public static final int IG_SEARCH_FILL = 0xffeff2f5;
+    public static final int IG_SEARCH_FILL_NIGHT = 0xff25292e;
 
-    private static TextView text(SettingsActivity ctx, String text, int sp, String font, int color) {
+    static TextView text(SettingsActivity ctx, String text, int sp, String font, int color) {
         TextView view = new TextView(ctx);
         view.setText(text);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
@@ -55,6 +59,24 @@ public class InstagramSettingsUI {
         view.setTextColor(color);
         view.setIncludeFontPadding(false);
         return view;
+    }
+
+    // tinted copy of host-app drawable (nullable)
+    static Drawable drawable(SettingsActivity ctx, String name, int tint) {
+        int id = ctx.getResources().getIdentifier(name, "drawable", ctx.getPackageName());
+        if (id == 0) {
+            Logging.log(Lvl.Warning, "qbf.ig settings: drawable " + name + " not found");
+            return null;
+        }
+        Drawable d = ctx.getDrawable(id).mutate();
+        d.setTint(tint);
+        return d;
+    }
+
+    static Drawable selectableBackground(SettingsActivity ctx) {
+        TypedValue tv = new TypedValue();
+        ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+        return ctx.getDrawable(tv.resourceId);
     }
 
     private static TextView caption(SettingsActivity ctx, String text, int color) {
@@ -159,6 +181,29 @@ public class InstagramSettingsUI {
         return wrappers;
     }
 
+    public static LinearLayout entryNav(SettingsActivity ctx, LinearLayout root, String label,
+            Supplier<String> desc, Runnable onClick) {
+        Pair<LinearLayout, LinearLayout> wrappers = wrapper(ctx, root, label, desc.get(), 48);
+        LinearLayout wrapper = wrappers.first;
+        TextView descView = wrapper.getChildCount() > 1 ? (TextView) wrapper.getChildAt(1) : null;
+
+        Drawable chevronDrawable = drawable(ctx, "instagram_chevron_right_pano_outline_24",
+                ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT));
+        if (chevronDrawable != null) {
+            ImageView chevron = new ImageView(ctx);
+            chevron.setImageDrawable(chevronDrawable);
+            chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            wrappers.second.addView(chevron, new LinearLayout.LayoutParams(ctx.dp(20), ctx.dp(20)));
+        }
+
+        wrapper.setOnClickListener(v -> onClick.run());
+        wrapper.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
+            if (focused && descView != null)
+                descView.setText(desc.get());
+        });
+        return wrapper;
+    }
+
     private static <T> void setErrorState(TextView errorView, Result<T, String> err) {
         if (err.ok) {
             errorView.setVisibility(View.GONE);
@@ -190,7 +235,7 @@ public class InstagramSettingsUI {
         inp.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         inp.setTypeface(ctx.font(FONT));
         inp.setTextColor(ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT));
-        inp.setHintTextColor(ctx.color(IG_HINT, IG_HINT_NIGHT));
+        inp.setHintTextColor(ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT));
         inp.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         inp.setOnEditorActionListener((v, actionId, event) -> {

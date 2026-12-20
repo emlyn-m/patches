@@ -14,6 +14,8 @@ public class Post {
     private static final int MEDIA_TYPE_VIDEO = 2;
 
     public final String id;
+    // shortcode, nullable
+    public final String code;
     public final String caption;
     // imageKey of every image size -> page
     public final Map<String, Integer> imagePages;
@@ -25,8 +27,9 @@ public class Post {
     public Map<Integer, String> errors;
     public boolean overlayVisible;
 
-    Post(String id, String caption, Map<String, Integer> imagePages) {
+    Post(String id, String code, String caption, Map<String, Integer> imagePages) {
         this.id = id;
+        this.code = code;
         this.caption = caption;
         this.imagePages = imagePages;
         this.results = new HashMap<>();
@@ -51,7 +54,8 @@ public class Post {
             }
         }
 
-        return new Post(IgMedia.id(media), caption == null ? "" : caption, Collections.unmodifiableMap(imagePages));
+        return new Post(IgMedia.id(media), IgMedia.code(media), caption == null ? "" : caption,
+                Collections.unmodifiableMap(imagePages));
     }
 
     private static List<?> pageMedia(Object media) {
@@ -77,6 +81,7 @@ public class Post {
     }
 
     public String toString() {
-        return "Post(id=" + id + ", caption=" + caption + ", pages=" + new HashSet<>(imagePages.values()).size() + ")";
+        return "Post(id=" + id + ", code=" + code + ", caption=" + caption + ", pages="
+                + new HashSet<>(imagePages.values()).size() + ")";
     }
 }

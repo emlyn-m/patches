@@ -64,6 +64,16 @@ val igQbfStubsPatch = bytecodePatch {
             """
         )
 
+        stub(IG_MEDIA_CLASS, "code", 1).addInstructions(
+            0,
+            """
+            check-cast p0, $MEDIA_CLASS
+            invoke-virtual {p0}, $MEDIA_CLASS->${MediaCodeFingerprint.method.name}()Ljava/lang/String;
+            move-result-object v0
+            return-object v0
+            """
+        )
+
         val captionGetter = MediaCaptionFingerprint.method
         val captionClass = captionGetter.returnType
         val captionText = Fingerprint(

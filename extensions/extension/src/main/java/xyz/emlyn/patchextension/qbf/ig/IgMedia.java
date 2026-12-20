@@ -24,6 +24,11 @@ public class IgMedia {
         throw new UnsupportedOperationException("IgMedia.id not implemented");
     }
 
+    // shortcode (instagram.com/p/<code>/), nullable
+    public static String code(Object _media) {
+        throw new UnsupportedOperationException("IgMedia.code not implemented");
+    }
+
     // nullable
     public static String caption(Object _media) {
         throw new UnsupportedOperationException("IgMedia.caption not implemented");

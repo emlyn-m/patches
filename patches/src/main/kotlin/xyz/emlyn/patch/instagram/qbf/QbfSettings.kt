@@ -32,6 +32,16 @@ internal fun BytecodePatchContext.registerSettingsDraw() {
         invoke-static {p0, p1}, $QBF_SETTINGS->draw(${Constants.SETTINGS_CLASS}Landroid/widget/LinearLayout;)V
         """
     )
+
+    Fingerprint(
+        definingClass = Constants.SETTINGS_CLASS,
+        name = "drawPage"
+    ).method.addInstructions(
+        0,
+        """
+        invoke-static {p0, p1, p2}, $QBF_SETTINGS->drawPage(${Constants.SETTINGS_CLASS}Landroid/widget/LinearLayout;Ljava/lang/String;)V
+        """
+    )
 }
 
 internal fun BytecodePatchContext.setDefaultSettings() {
