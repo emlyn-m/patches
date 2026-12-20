@@ -4,7 +4,6 @@ import android.app.Activity;
 import xyz.emlyn.patchextension.shared.ui.BottomSheet;
 import xyz.emlyn.patchextension.shared.ui.MaterialSwitch;
 
-// todo: move these colors into the proper colorfile
 public class IgBottomSheet extends BottomSheet {
     public IgBottomSheet(Activity activity) {
         super(activity);
@@ -14,14 +13,13 @@ public class IgBottomSheet extends BottomSheet {
     protected Style style(boolean night) {
         Style s = new Style();
         s.font = "IGUIBetav9_Regular";
-        s.background = night ? 0xff191c1f : 0xffffffff;
-        s.handle = night ? InstagramSettingsUI.IG_TEXT_SECONDARY_NIGHT : InstagramSettingsUI.IG_TEXT_SECONDARY;
-        s.text = night ? InstagramSettingsUI.IG_TEXT_NIGHT : InstagramSettingsUI.IG_TEXT;
-        s.textSecondary = night ? InstagramSettingsUI.IG_TEXT_SECONDARY_NIGHT
-                : InstagramSettingsUI.IG_TEXT_SECONDARY;
-        s.divider = night ? 0xff2b3036 : 0xffe7eaee;
-        s.scrim = 0xb30c1014;
-        s.ripple = night ? 0x1af8f9f9 : 0x1a0c1014; // text at 10%
+        s.background = night ? IgColor.SHEET_BACKGROUND_NIGHT : IgColor.SHEET_BACKGROUND;
+        s.handle = night ? IgColor.SHEET_HANDLE_NIGHT : IgColor.SHEET_HANDLE;
+        s.text = night ? IgColor.TEXT_NIGHT : IgColor.TEXT;
+        s.textSecondary = night ? IgColor.TEXT_SECONDARY_NIGHT : IgColor.TEXT_SECONDARY;
+        s.divider = night ? IgColor.DIVIDER_NIGHT : IgColor.DIVIDER;
+        s.scrim = night ? IgColor.SCRIM_NIGHT : IgColor.SCRIM;
+        s.ripple = night ? IgColor.RIPPLE_NIGHT : IgColor.RIPPLE;
         s.corner = 32;
         s.handleW = 36;
         s.handleH = 4;

@@ -58,7 +58,7 @@ final class ScanHistoryUI {
 
     static void drawPage(SettingsActivity ctx, LinearLayout root) {
         InstagramSettingsUI.chrome(ctx);
-        int hint = ctx.color(InstagramSettingsUI.IG_TEXT_SECONDARY, InstagramSettingsUI.IG_TEXT_SECONDARY_NIGHT);
+        int hint = ctx.color(IgColor.TEXT_SECONDARY, IgColor.TEXT_SECONDARY_NIGHT);
 
         TileGrid list = new TileGrid(ctx, ctx.dp(2));
         list.setLayoutTransition(new LayoutTransition());
@@ -67,7 +67,7 @@ final class ScanHistoryUI {
         searchBar.setOrientation(LinearLayout.HORIZONTAL);
         searchBar.setGravity(Gravity.CENTER_VERTICAL);
         GradientDrawable searchBarBg = new GradientDrawable();
-        searchBarBg.setColor(ctx.color(InstagramSettingsUI.IG_SEARCH_FILL, InstagramSettingsUI.IG_SEARCH_FILL_NIGHT));
+        searchBarBg.setColor(ctx.color(IgColor.SEARCH_FILL, IgColor.SEARCH_FILL_NIGHT));
         searchBarBg.setCornerRadius(ctx.dp(7));
         searchBar.setBackground(searchBarBg);
         searchBar.setPadding(ctx.dp(10), 0, ctx.dp(10), 0);
@@ -91,7 +91,7 @@ final class ScanHistoryUI {
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         search.setHintTextColor(hint);
-        search.setTextColor(ctx.color(InstagramSettingsUI.IG_TEXT, InstagramSettingsUI.IG_TEXT_NIGHT));
+        search.setTextColor(ctx.color(IgColor.TEXT, IgColor.TEXT_NIGHT));
         search.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         search.setTypeface(ctx.font(InstagramSettingsUI.FONT));
         search.setIncludeFontPadding(false);
@@ -117,7 +117,7 @@ final class ScanHistoryUI {
         searchBar.addView(clear, new LinearLayout.LayoutParams(ctx.dp(24), ctx.dp(24)));
 
         TextView empty = InstagramSettingsUI.text(ctx, "No scans yet", 14, InstagramSettingsUI.FONT,
-                ctx.color(InstagramSettingsUI.IG_TEXT_SECONDARY, InstagramSettingsUI.IG_TEXT_SECONDARY_NIGHT));
+                ctx.color(IgColor.TEXT_SECONDARY, IgColor.TEXT_SECONDARY_NIGHT));
         empty.setPadding(0, ctx.dp(16), 0, ctx.dp(16));
         root.addView(empty);
 

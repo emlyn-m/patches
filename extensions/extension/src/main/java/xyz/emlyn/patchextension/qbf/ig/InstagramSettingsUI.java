@@ -40,17 +40,6 @@ public class InstagramSettingsUI {
     static final String FONT_SEMIBOLD = "IGUIBetav9_SemiBold";
     static final String FONT_BOLD = "IGUIBetav9_Bold";
 
-    public static final int IG_BACKGROUND = 0xffffffff;
-    public static final int IG_BACKGROUND_NIGHT = 0xff0c1014;
-    public static final int IG_TEXT = 0xff0c1014;
-    public static final int IG_TEXT_NIGHT = 0xfff8f9f9;
-    public static final int IG_TEXT_SECONDARY = 0xff686f78;
-    public static final int IG_TEXT_SECONDARY_NIGHT = 0xffa2a9b4;
-    public static final int IG_ERR = 0xffe4010d;
-    public static final int IG_ERR_NIGHT = 0xfffe7180;
-    public static final int IG_SEARCH_FILL = 0xffeff2f5;
-    public static final int IG_SEARCH_FILL_NIGHT = 0xff25292e;
-
     static TextView text(SettingsActivity ctx, String text, int sp, String font, int color) {
         TextView view = new TextView(ctx);
         view.setText(text);
@@ -86,8 +75,8 @@ public class InstagramSettingsUI {
     }
 
     public static void chrome(SettingsActivity ctx) {
-        int bg = ctx.color(IG_BACKGROUND, IG_BACKGROUND_NIGHT);
-        int fg = ctx.color(IG_TEXT, IG_TEXT_NIGHT);
+        int bg = ctx.color(IgColor.BACKGROUND, IgColor.BACKGROUND_NIGHT);
+        int fg = ctx.color(IgColor.TEXT, IgColor.TEXT_NIGHT);
         // edge-to-edge, so this also sits behind the status bar
         ctx.getWindow().setBackgroundDrawable(new ColorDrawable(bg));
 
@@ -112,7 +101,8 @@ public class InstagramSettingsUI {
     }
 
     public static void header(SettingsActivity ctx, LinearLayout root, String title) {
-        TextView header = text(ctx, title, 16, FONT_SEMIBOLD, ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT));
+        TextView header = text(ctx, title, 16, FONT_SEMIBOLD,
+                ctx.color(IgColor.TEXT_SECONDARY, IgColor.TEXT_SECONDARY_NIGHT));
         header.setMinHeight(ctx.dp(48));
         header.setGravity(Gravity.CENTER_VERTICAL);
         root.addView(header);
@@ -133,7 +123,7 @@ public class InstagramSettingsUI {
         row.setMinimumHeight(ctx.dp(rowHeight));
         row.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView labelView = text(ctx, title, 16, FONT, ctx.color(IG_TEXT, IG_TEXT_NIGHT));
+        TextView labelView = text(ctx, title, 16, FONT, ctx.color(IgColor.TEXT, IgColor.TEXT_NIGHT));
         labelView.setLayoutParams(new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, .4f));
         row.addView(labelView);
@@ -155,7 +145,7 @@ public class InstagramSettingsUI {
 
         wrapper.addView(row);
         if (desc != null)
-            wrapper.addView(caption(ctx, desc, ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT)));
+            wrapper.addView(caption(ctx, desc, ctx.color(IgColor.TEXT_SECONDARY, IgColor.TEXT_SECONDARY_NIGHT)));
 
         root.addView(wrapper);
         return new Pair<>(wrapper, contentWrapper);
@@ -188,7 +178,7 @@ public class InstagramSettingsUI {
         TextView descView = wrapper.getChildCount() > 1 ? (TextView) wrapper.getChildAt(1) : null;
 
         Drawable chevronDrawable = drawable(ctx, "instagram_chevron_right_pano_outline_24",
-                ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT));
+                ctx.color(IgColor.TEXT_SECONDARY, IgColor.TEXT_SECONDARY_NIGHT));
         if (chevronDrawable != null) {
             ImageView chevron = new ImageView(ctx);
             chevron.setImageDrawable(chevronDrawable);
@@ -219,7 +209,7 @@ public class InstagramSettingsUI {
         Pair<LinearLayout, LinearLayout> wrappers = wrapper(ctx, root, label, desc, 48);
         LinearLayout wrapper = wrappers.second;
 
-        TextView errorView = caption(ctx, null, ctx.color(IG_ERR, IG_ERR_NIGHT));
+        TextView errorView = caption(ctx, null, ctx.color(IgColor.ERR, IgColor.ERR_NIGHT));
         errorView.setVisibility(View.GONE);
         wrappers.first.addView(errorView);
 
@@ -234,8 +224,8 @@ public class InstagramSettingsUI {
         inp.setText(String.valueOf(entry.get()));
         inp.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         inp.setTypeface(ctx.font(FONT));
-        inp.setTextColor(ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT));
-        inp.setHintTextColor(ctx.color(IG_TEXT_SECONDARY, IG_TEXT_SECONDARY_NIGHT));
+        inp.setTextColor(ctx.color(IgColor.TEXT_SECONDARY, IgColor.TEXT_SECONDARY_NIGHT));
+        inp.setHintTextColor(ctx.color(IgColor.TEXT_SECONDARY, IgColor.TEXT_SECONDARY_NIGHT));
         inp.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         inp.setOnEditorActionListener((v, actionId, event) -> {
