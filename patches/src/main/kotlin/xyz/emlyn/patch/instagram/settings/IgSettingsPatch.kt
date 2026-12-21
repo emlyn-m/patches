@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import xyz.emlyn.patch.shared.Constants.INSTAGRAM_COMPAT
 import xyz.emlyn.patch.shared.Constants.SETTINGS_CLASS
 
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
@@ -20,15 +21,18 @@ import app.morphe.util.writeRegister
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import xyz.emlyn.patch.instagram.IgPresence
+import xyz.emlyn.patch.instagram.qbf.qbfResourcesPatch
 
 private const val SETTINGS_ACTIVITY = "xyz.emlyn.patchextension.settings.SettingsActivity"
 private const val SETTINGS_TITLE = "Patch settings"
 private const val SETTINGS_TAG = "xyz_emlyn_morphe_settings"
+private const val ICON_RES = "Lxyz/emlyn/patchextension/qbf/ig/IgQbfButton;->iconRes()I"
 
 private val igSettingsResourcePatch = resourcePatch {
     execute {
@@ -47,6 +51,7 @@ private val igSettingsResourcePatch = resourcePatch {
 val igSettingsPatch = bytecodePatch {
     compatibleWith(INSTAGRAM_COMPAT)
     dependsOn(igSettingsResourcePatch)
+    dependsOn(qbfResourcesPatch) // ic_lens_instagram, for the entry icon
 
     extendWith("extensions/extension.mpe")
 
@@ -105,7 +110,27 @@ val igSettingsPatch = bytecodePatch {
                 const v$titleIdReg, $sentinel
                 """
             )
-            // todo: Would like to update our icon at some point
+
+            val iconReg = entryInitIsn.startRegister + 5
+            val iconSet = method.indexOfFirstInstructionReversedOrThrow(entryInit.index) {
+                opcode == Opcode.MOVE_RESULT_OBJECT && writeRegister == iconReg
+            }
+            val wrap = method.getInstruction<ReferenceInstruction>(iconSet - 1).reference as MethodReference
+            if (wrap.parameterTypes != listOf("Ljava/lang/Object;"))
+                throw PatchException("unexpected settings icon wrapper: $wrap")
+            val wrapRef = "${wrap.definingClass}->${wrap.name}(Ljava/lang/Object;)${wrap.returnType}"
+            method.addInstructions(
+                entryInit.index,
+                """
+                invoke-static {}, $ICON_RES
+                move-result v$gt1
+                invoke-static {v$gt1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+                move-result-object v$gt1
+                invoke-static {v$gt1}, $wrapRef
+                move-result-object v$gt1
+                move-object/16 v$iconReg, v$gt1
+                """
+            )
         }
 
 
