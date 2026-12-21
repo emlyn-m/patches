@@ -1,3 +1,11 @@
+## [1.1.0-dev.2](https://github.com/emlyn-m/patches/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-21)
+
+### New Features
+
+* **qbf.ig:** scan history + ui ([b2c564a](https://github.com/emlyn-m/patches/commit/b2c564aab4019454ee577e3a90365c6e60408a87))
+* **qbf.ig:** settings icon ([55f49ea](https://github.com/emlyn-m/patches/commit/55f49ea46b807c47921a1944d129cbe3d8020278))
+* **qbf.twt:** confidence, icons on bottom sheet ([3d1c0dc](https://github.com/emlyn-m/patches/commit/3d1c0dcc066be32b69ff7f7bfebe8fb43697922b))
+
 ## [1.1.0-dev.1](https://github.com/emlyn-m/patches/compare/v1.0.0...v1.1.0-dev.1) (2026-12-19)
 
 ### Bug Fixes
