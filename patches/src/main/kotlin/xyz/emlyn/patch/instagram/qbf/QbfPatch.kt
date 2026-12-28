@@ -10,8 +10,8 @@ import xyz.emlyn.patch.instagram.IgPresence
 
 @Suppress("unused")
 val igQbfPatch = bytecodePatch(
-    name = "qbf",
-    description = "todo.",
+    name = "Manygram",
+    description = "Adds in-app AI detection.",
     default = true
 ) {
     compatibleWith(INSTAGRAM_COMPAT)

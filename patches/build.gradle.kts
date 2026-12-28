@@ -2,8 +2,8 @@ group = "xyz.emlyn"
 
 patches {
     about {
-        name = "TODO-emlyn-patches"
-        description = "todo."
+        name = "emlyn-patches"
+        description = "misc patches."
         source = "git@github.com:emlyn-m/patches.git"
         author = "@emlyn-m"
         contact = "na"

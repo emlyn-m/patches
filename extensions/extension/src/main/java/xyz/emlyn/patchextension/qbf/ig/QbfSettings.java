@@ -69,7 +69,7 @@ public class QbfSettings {
         InstagramSettingsUI.chrome(ctx);
         InstagramSettingsUI.header(ctx, root, "QBF AI");
 
-        InstagramSettingsUI.entryBoolean(ctx, root, "Enable", "Enable or disable all features",
+        InstagramSettingsUI.entryBoolean(ctx, root, "Enable", null,
                 Prefs.Enable, (_v) -> revalidateVisibility());
         // autoscanEntry = InstagramSettingsUI.entryBoolean(ctx, root, "Automatically
         // scan posts",
@@ -100,7 +100,7 @@ public class QbfSettings {
                 QbfNet::validateNormalizeURL).first;
 
         defaultModelEntry = InstagramSettingsUI.entryBoolean(ctx, root, "Use default models",
-                "Always send `" + QbfSettings.Prefs.ModelImage.defaultValue() + "` as the model selector",
+                "selector: `" + QbfSettings.Prefs.ModelImage.defaultValue() + "`",
                 Prefs.DefaultModels, (_v) -> revalidateVisibility()).first;
 
         Function<String, Result<String, String>> validNormModel = (

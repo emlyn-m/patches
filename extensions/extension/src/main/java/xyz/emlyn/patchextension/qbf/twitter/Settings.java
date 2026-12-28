@@ -98,8 +98,8 @@ public class Settings {
                 return Result.Err("Invalid length \"" + lengthS + "\"");
             }
         };
-        autoscanLengthEntry = TwitterSettingsUI.entryText(ctx, root, "Minimum length",
-                "Scan posts ≥ this many characters", "240", InputType.TYPE_CLASS_NUMBER,
+        autoscanLengthEntry = TwitterSettingsUI.entryText(ctx, root, "Minimum length for automatic",
+                null, "240", InputType.TYPE_CLASS_NUMBER,
                 Settings.Prefs.AutoscanLength, validNormAutoscanLength);
         Function<String, Result<String, String>> validNormApiKey = (String key) -> {
             if (key == null || key.isBlank()) {
@@ -115,7 +115,7 @@ public class Settings {
         autoOverlayEntry = TwitterSettingsUI.entryBoolean(ctx, root, "Automatically show overlay",
                 null, Prefs.AutoOverlay, (_enabled) -> revalidateVisibility.run());
 
-        apiKeyEntry = TwitterSettingsUI.entryText(ctx, root, "API Key", "Sent as 'x-api-key'",
+        apiKeyEntry = TwitterSettingsUI.entryText(ctx, root, "API Key", null,
                 "sk-6963616e7462656c696576656974736e6f74616e6170696b657921",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD,
                 Settings.Prefs.ApiKey, validNormApiKey);
@@ -133,7 +133,7 @@ public class Settings {
         // Settings.Prefs.ApiUrlImage, QbfNet::validateNormalizeURL);
 
         defaultModelsEntry = TwitterSettingsUI.entryBoolean(ctx, root,
-                "Use default models", "Always send 'default' as the model slug",
+                "Use default models", "selector: `" + Settings.Prefs.ModelText.defaultValue() + "`",
                 Settings.Prefs.DefaultModels, (useDefault) -> revalidateVisibility.run());
         Function<String, Result<String, String>> validNormModel = (
                 String model) -> model.isBlank() ? Result.Err("Model slug cannot be blank") : Result.Ok(model);

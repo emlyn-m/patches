@@ -30,8 +30,8 @@ private const val TEXT_CLASS = "Lxyz/emlyn/patchextension/qbf/twitter/text/QbfTe
 
 @Suppress("unused")
 val qbfPatch = bytecodePatch(
-    name = "qbf",
-    description = "todo.",
+    name = "Manygram",
+    description = "Adds in-app AI detection,.",
     default = true
 ) {
     compatibleWith(TWITTER_COMPAT)

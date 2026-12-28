@@ -1,7 +1,4 @@
-# (wip) emlyn's patches :)
-
-
-Template repository for Morphe Patches.
+# emlyn's patches :)
 
 ## About
 
@@ -51,6 +48,9 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 </details>
 
 <!-- PATCHES_END -->
+
+## Manygram
+Requires an API key for either [Pangram](https://www.pangram.com/solutions/api) or an external API compatible with theirs. 
 
 ## Formatting
 
