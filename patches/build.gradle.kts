@@ -2,8 +2,8 @@ group = "xyz.emlyn"
 
 patches {
     about {
-        name = "TODO-emlyn-patches"
-        description = "todo."
+        name = "emlyn-patches"
+        description = "misc patches."
         source = "git@github.com:emlyn-m/patches.git"
         author = "@emlyn-m"
         contact = "na"
@@ -20,18 +20,6 @@ dependencies {
     implementation(libs.morphe.patches.library)
     compileOnly(libs.gson)
     patchListGeneratorClasspath(libs.gson)
-}
-
-// The morphe plugin adds `extensionConfiguration` directly as a resource srcDir.
-// IDE sync (Gradle 9 + the Kotlin LSP) then resolves it without the project lock
-// and fails, so route it through a Sync task and point resources at the output instead.
-val syncExtensionResources = tasks.register<Sync>("syncExtensionResources") {
-    from(configurations.named("extensionConfiguration"))
-    into(layout.buildDirectory.dir("generated/extensionResources"))
-}
-
-sourceSets.main {
-    resources.setSrcDirs(listOf("src/main/resources", syncExtensionResources))
 }
 
 tasks {

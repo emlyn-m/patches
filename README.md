@@ -1,7 +1,4 @@
-# (wip) emlyn's patches :)
-
-
-Template repository for Morphe Patches.
+# emlyn's patches :)
 
 ## About
 
@@ -15,9 +12,9 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 ## Available Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0](https://github.com/emlyn-m/patches/releases/tag/v1.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;2 patches total
+> **[v1.1.0-dev.2](https://github.com/emlyn-m/patches/releases/tag/v1.1.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;6 patches total
 <details open>
-<summary>✦ X&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<summary>✦ X&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
 <br>
 
 **Supported versions:**
@@ -28,11 +25,51 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 | Patch | Description 
 |----------|----------------|
 | [Bypass Age Verification](#bypass-age-verification) | Disable age verification requirement for sensitive media. |
-| [Disable For You](#disable-for-you) | Disable the 'For You' feed. |
+| [Hide Ads](#hide-ads) | Removes promoted posts and image ads from timelines. |
+| [Hide For You](#hide-for-you) | Hides the 'For You' feed. |
+| [Hide Grok](#hide-grok) | Hides various Grok triggers. |
+| [qbf](#qbf) | todo. |
+
+</details>
+
+<details open>
+<summary>✦ Instagram&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Supported versions:**
+
+| 454.0.0.54.77 |
+| :---: |
+
+| Patch | Description 
+|----------|----------------|
+| [qbf](#qbf) | todo. |
 
 </details>
 
 <!-- PATCHES_END -->
+
+## Manygram
+Requires an API key for either [Pangram](https://www.pangram.com/solutions/api) or an external API compatible with theirs. 
+
+## Formatting
+
+Code is formatted with [Spotless](https://github.com/diffplug/spotless), set up to match the IDE:
+
+- **Java**: Eclipse JDT formatter with `config/formatter/eclipse-java.xml`, which is the exact
+  profile jdtls (Zed/VS Code Java) uses by default: Eclipse built-in, 4 spaces, 120 columns,
+  `//` comments wrapped at 80.
+- **Kotlin / `.gradle.kts`**: whitespace only (trailing whitespace, tabs, final newline).
+
+A pre-commit hook formats **only the staged files** and re-stages them. Enable it once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Skip it for a single commit with `git commit --no-verify`. To check or format by hand, run
+`./gradlew spotlessCheck` or `./gradlew spotlessApply`. Note that `spotlessApply` formats the
+whole tree.
 
 ## License
 

@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-20T06:39:36",
-  "description": "## 1.0.0 (2026-11-20)\n\n### Bug Fixes\n\n* **twt.noageverif:** skip non-agegated sensitive media ([c0346e1](https://github.com/emlyn-m/patches/commit/c0346e1c736bd336e4ff2a698b6bff925edeb6d6))\n\n### New Features\n\n* **twt.noageverif:** Add 'Bypass Age Verification' patch for Twitter ([5b0034f](https://github.com/emlyn-m/patches/commit/5b0034f6c0c6a7567e4e7221085423afd9f7ff78))\n* **twt.nofyp:** Add ‘Disable For You’ patch for Twitter ([cc00371](https://github.com/emlyn-m/patches/commit/cc00371f30cd5fe7bbe6694f127b1fcb5167e825))",
-  "download_url": "https://github.com/emlyn-m/patches/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-21T00:39:40",
+  "description": "## [1.1.0-dev.2](https://github.com/emlyn-m/patches/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-21)\n\n### New Features\n\n* **qbf.ig:** scan history + ui ([b2c564a](https://github.com/emlyn-m/patches/commit/b2c564aab4019454ee577e3a90365c6e60408a87))\n* **qbf.ig:** settings icon ([55f49ea](https://github.com/emlyn-m/patches/commit/55f49ea46b807c47921a1944d129cbe3d8020278))\n* **qbf.twt:** confidence, icons on bottom sheet ([3d1c0dc](https://github.com/emlyn-m/patches/commit/3d1c0dcc066be32b69ff7f7bfebe8fb43697922b))",
+  "download_url": "https://github.com/emlyn-m/patches/releases/download/v1.1.0-dev.2/patches-1.1.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.1.0-dev.2"
 }

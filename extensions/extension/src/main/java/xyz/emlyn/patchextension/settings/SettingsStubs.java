@@ -17,7 +17,8 @@ public class SettingsStubs {
         throw new UnsupportedOperationException("SettingsStubs.navigateToIntent not implemented");
     }
 
-    // SettingsListItem(title, description, navigationTarget = target), description may be null
+    // SettingsListItem(title, description, navigationTarget = target), description
+    // may be null
     public static Object item(Object title, Object description, Object target) {
         throw new UnsupportedOperationException("SettingsStubs.item not implemented");
     }
