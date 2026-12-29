@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/emlyn-m/patches/compare/v1.0.0...v1.1.0) (2026-12-29)
+
+### New Features
+
+* tweak some config file ([b6540a0](https://github.com/emlyn-m/patches/commit/b6540a0155cc4da5d541b51ddca6691b4361532c))
+
 ## [1.1.0-dev.2](https://github.com/emlyn-m/patches/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-21)
 
 ### New Features
