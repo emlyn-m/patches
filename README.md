@@ -12,7 +12,7 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 ## Available Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.1.0-dev.2](https://github.com/emlyn-m/patches/releases/tag/v1.1.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;6 patches total
+> **[v1.1.0](https://github.com/emlyn-m/patches/releases/tag/v1.1.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;6 patches total
 <details open>
 <summary>✦ X&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
 <br>
@@ -28,7 +28,7 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 | [Hide Ads](#hide-ads) | Removes promoted posts and image ads from timelines. |
 | [Hide For You](#hide-for-you) | Hides the 'For You' feed. |
 | [Hide Grok](#hide-grok) | Hides various Grok triggers. |
-| [qbf](#qbf) | todo. |
+| [Manygram](#manygram) | Adds in-app AI detection,. |
 
 </details>
 
@@ -43,7 +43,7 @@ Alternatively, the patches can be applied on desktop (optionally using the [preb
 
 | Patch | Description 
 |----------|----------------|
-| [qbf](#qbf) | todo. |
+| [Manygram](#manygram) | Adds in-app AI detection. |
 
 </details>
 
